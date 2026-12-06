@@ -1,0 +1,282 @@
+.pdf-editor .pdf-workspace {
+  --pdf-surface: #26252e;
+  --pdf-line: #53505d;
+  --pdf-muted: #c1bdc8;
+  --pdf-accent: var(--accent, #ffa86a);
+}
+
+.pdf-editor [hidden] {
+  display: none;
+}
+
+.pdf-editor .pdf-note {
+  margin: 0;
+  color: var(--pdf-muted);
+  font-size: 0.8rem;
+}
+
+.pdf-editor button {
+  min-height: 2.4rem;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--pdf-line);
+  border-radius: 0.35rem;
+  background: var(--pdf-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.pdf-editor button:hover:not(:disabled) {
+  border-color: var(--pdf-accent);
+  color: var(--pdf-accent);
+}
+
+.pdf-editor :is(button, input):focus-visible {
+  outline: 2px solid var(--pdf-accent);
+  outline-offset: 3px;
+}
+
+.pdf-editor button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pdf-editor button.pdf-primary {
+  border-color: var(--pdf-accent);
+  background: var(--pdf-accent);
+  color: #1d1e28;
+  font-weight: 700;
+}
+
+.pdf-editor button.pdf-primary:hover:not(:disabled) {
+  color: #1d1e28;
+  filter: brightness(1.12);
+}
+
+.pdf-editor .pdf-drop,
+.pdf-editor .pdf-export,
+.pdf-editor .pdf-pages-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+}
+
+.pdf-editor .pdf-drop {
+  padding: 1.6rem 1.2rem;
+  border: 1px dashed var(--pdf-line);
+  border-radius: 0.45rem;
+  background: var(--pdf-surface);
+}
+
+.pdf-editor .pdf-drop[data-has-files] {
+  padding-block: 0.75rem;
+}
+
+.pdf-editor .pdf-drop[data-dragover] {
+  border-color: var(--pdf-accent);
+  background: color-mix(in srgb, var(--pdf-accent) 10%, var(--pdf-surface));
+}
+
+.pdf-editor .pdf-drop-title {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+}
+
+.pdf-editor #pdf-status:not(:empty),
+.pdf-editor .pdf-errors {
+  margin: 0.65rem 0 0;
+}
+
+.pdf-editor .pdf-errors {
+  padding-inline-start: 1.25rem;
+  color: #ffaba5;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.pdf-editor .pdf-export {
+  margin-block: 0.8rem 1.5rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--pdf-line);
+}
+
+.pdf-editor .pdf-section + .pdf-section {
+  margin-top: 1.4rem;
+}
+
+.pdf-editor .pdf-section h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}
+
+.pdf-editor :is(.pdf-files, .pdf-pages) {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pdf-editor .pdf-file,
+.pdf-editor .pdf-page {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--pdf-line);
+  border-radius: 0.4rem;
+  background: var(--pdf-surface);
+}
+
+.pdf-editor :is(.pdf-file, .pdf-page)::before {
+  content: none;
+}
+
+.pdf-editor .pdf-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.45rem;
+}
+
+.pdf-editor .pdf-file-name,
+.pdf-editor .pdf-origin {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-editor .pdf-file-name {
+  font-size: 0.85rem;
+}
+
+.pdf-editor .pdf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.pdf-editor .pdf-remove:not(:disabled) {
+  color: #ffaba5;
+}
+
+.pdf-editor #pdf-selected {
+  margin-inline-start: 0.2rem;
+}
+
+.pdf-editor .pdf-pages {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+.pdf-editor .pdf-page[data-selected] {
+  border-color: var(--pdf-accent);
+  background: color-mix(in srgb, var(--pdf-accent) 10%, var(--pdf-surface));
+}
+
+.pdf-editor .pdf-page-top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.35rem;
+}
+
+.pdf-editor .pdf-position {
+  font-size: 0.78rem;
+}
+
+.pdf-editor .pdf-handle {
+  display: grid;
+  width: 1.55rem;
+  min-height: 2rem;
+  place-items: center;
+  border-radius: 0.25rem;
+  color: var(--pdf-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.pdf-editor [data-reorderable] .pdf-handle:hover {
+  background: #ffffff10;
+  color: var(--pdf-accent);
+}
+
+.pdf-editor :not([data-reorderable]) > li .pdf-handle {
+  visibility: hidden;
+}
+
+.pdf-editor .pdf-move {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.pdf-editor .pdf-move button {
+  width: 1.75rem;
+  min-height: 1.9rem;
+  padding: 0;
+  background: transparent;
+  font-size: 0.95rem;
+}
+
+.pdf-editor .pdf-page-select {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 0.4rem 0.45rem;
+  cursor: pointer;
+}
+
+.pdf-editor .pdf-page-select input {
+  position: absolute;
+  z-index: 1;
+  top: 0.35rem;
+  left: 0.75rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--pdf-accent);
+  cursor: pointer;
+}
+
+.pdf-editor .pdf-preview {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  padding: 0.35rem;
+  border-radius: 0.25rem;
+  background: #1d1c24;
+  color: var(--pdf-muted);
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.pdf-editor .pdf-preview canvas {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  transform: rotate(var(--pdf-rotation, 0deg));
+}
+
+.pdf-editor .pdf-origin {
+  display: block;
+  font-size: 0.72rem;
+}
+
+.pdf-editor :is(.pdf-file, .pdf-page).sortable-ghost {
+  opacity: 0.35;
+  border-color: var(--pdf-accent);
+}
+
+@media (max-width: 480px) {
+  .pdf-editor .pdf-pages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
