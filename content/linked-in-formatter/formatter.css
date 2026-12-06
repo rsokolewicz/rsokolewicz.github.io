@@ -1,0 +1,209 @@
+.linkedin-formatter .formatter-workspace {
+  --formatter-surface: #26252e;
+  --formatter-line: #494650;
+  --formatter-muted: #c1bdc8;
+  --formatter-accent: var(--accent, #ffa86a);
+  --formatter-control-height: 2.4rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.linkedin-formatter [hidden] {
+  display: none;
+}
+
+.linkedin-formatter .formatter-controls,
+.linkedin-formatter .formatter-group,
+.linkedin-formatter .formatter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.linkedin-formatter .formatter-controls {
+  gap: 0.55rem 1rem;
+}
+
+.linkedin-formatter .formatter-note {
+  margin: 0;
+  color: var(--formatter-muted);
+  font-size: 0.8rem;
+}
+
+.linkedin-formatter #formatter-count {
+  margin-inline-start: auto;
+}
+
+.linkedin-formatter .formatter-workspace :is(button, summary, input[type="search"]) {
+  height: var(--formatter-control-height);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--formatter-line);
+  border-radius: 0.35rem;
+  background: var(--formatter-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.linkedin-formatter .formatter-workspace button {
+  min-width: var(--formatter-control-height);
+}
+
+.linkedin-formatter .formatter-workspace summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.linkedin-formatter .formatter-symbols summary::-webkit-details-marker {
+  display: none;
+}
+
+.linkedin-formatter .formatter-symbols summary::before {
+  content: "▸";
+}
+
+.linkedin-formatter .formatter-symbols[open] summary::before {
+  content: "▾";
+}
+
+.linkedin-formatter .formatter-workspace :is(button:hover:not(:disabled), summary:hover, [aria-pressed="true"]) {
+  border-color: var(--formatter-accent);
+  color: var(--formatter-accent);
+}
+
+.linkedin-formatter .formatter-workspace [aria-pressed="true"] {
+  background: rgba(255, 168, 106, 0.12);
+}
+
+.linkedin-formatter .formatter-workspace button.formatter-primary {
+  background: var(--formatter-accent);
+  border-color: var(--formatter-accent);
+  color: #1d1e28;
+  font-weight: 700;
+}
+
+.linkedin-formatter .formatter-workspace button.formatter-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.linkedin-formatter .formatter-workspace button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.linkedin-formatter .formatter-editor {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 17rem;
+  padding: 1rem;
+  border: 1px solid var(--formatter-line);
+  border-radius: 0.35rem;
+  background: var(--formatter-surface);
+  font: 1rem/1.6 system-ui, sans-serif;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.linkedin-formatter .formatter-editor[data-empty="true"]:not(:focus)::before {
+  position: absolute;
+  color: var(--formatter-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.linkedin-formatter .formatter-editor :is(div, p, ul, ol, li) {
+  margin: 0;
+}
+
+.linkedin-formatter .formatter-editor :is(ul, ol) {
+  padding-inline-start: 1.65rem;
+}
+
+.linkedin-formatter .formatter-editor ul {
+  list-style: disc outside;
+}
+
+.linkedin-formatter .formatter-editor ol {
+  list-style: decimal outside;
+}
+
+/* The site theme adds its own markers through ::before. */
+.linkedin-formatter .formatter-editor :is(ul, ol) > li::before {
+  content: none;
+}
+
+.linkedin-formatter .formatter-editor li::marker {
+  color: inherit;
+}
+
+.linkedin-formatter .formatter-editor ul > li::marker { content: "•  "; }
+.linkedin-formatter .formatter-editor ul[data-marker="check"] > li::marker { content: "✓  "; }
+.linkedin-formatter .formatter-editor ul[data-marker="arrow"] > li::marker { content: "→  "; }
+.linkedin-formatter .formatter-editor ul[data-marker="square"] > li::marker { content: "▪  "; }
+.linkedin-formatter .formatter-editor ul[data-marker="dash"] > li::marker { content: "–  "; }
+.linkedin-formatter .formatter-editor ul[data-marker="circle"] > li::marker { content: "◦  "; }
+
+.linkedin-formatter .formatter-editor [face="formatter-default"] { font-family: system-ui, sans-serif; }
+.linkedin-formatter .formatter-editor [face="formatter-serif"] { font-family: Georgia, serif; font-style: italic; }
+.linkedin-formatter .formatter-editor [face="formatter-mono"] { font-family: ui-monospace, monospace; }
+.linkedin-formatter .formatter-editor [face="formatter-script"] { font-family: cursive; }
+.linkedin-formatter .formatter-editor [face="formatter-caps"] { font-variant-caps: small-caps; }
+.linkedin-formatter .formatter-editor ul[data-marker="check"] > li[data-task="open"]::marker { content: "☐  "; }
+
+.linkedin-formatter .formatter-symbols {
+  position: relative;
+}
+
+.linkedin-formatter .formatter-symbol-popover {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  width: min(18rem, 80vw);
+  margin-top: 0.35rem;
+  padding: 0.65rem;
+  border: 1px solid var(--formatter-line);
+  border-radius: 0.35rem;
+  background: var(--formatter-surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 35%);
+}
+
+.linkedin-formatter .formatter-symbol-popover input {
+  width: 100%;
+}
+
+.linkedin-formatter .formatter-symbol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.35rem, 1fr));
+  gap: 0.2rem;
+  max-height: 10rem;
+  margin-top: 0.45rem;
+  overflow: auto;
+}
+
+.linkedin-formatter .formatter-symbol-grid button {
+  padding: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.linkedin-formatter .formatter-count-over {
+  color: #ff9a94;
+}
+
+.linkedin-formatter .formatter-workspace :focus-visible {
+  outline: 2px solid var(--formatter-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .linkedin-formatter .formatter-symbol-popover {
+    position: static;
+    width: min(18rem, 100%);
+  }
+}
