@@ -1,0 +1,101 @@
+.portfolio-merge .card {
+    background: #252525;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 1.5rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.portfolio-merge .card h2 {
+    font-size: 0.9rem;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 1rem;
+}
+
+.portfolio-merge .drop-zone {
+    border: 2px dashed #444;
+    border-radius: 4px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.portfolio-merge .drop-zone.dragover {
+    border-color: #f90;
+    background: #2a2500;
+    color: #f90;
+}
+
+.portfolio-merge .drop-zone input[type="file"] {
+    display: none;
+}
+
+.portfolio-merge .file-list {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.portfolio-merge .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.82rem;
+}
+
+.portfolio-merge .file-item span { color: #bbb; }
+.portfolio-merge .file-item .remove {
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+    border: none;
+    background: none;
+    color: #555;
+    transition: color 0.15s;
+}
+.portfolio-merge .file-item .remove:hover { color: #e55; }
+
+.portfolio-merge button.run {
+    width: 100%;
+    margin: 0;
+    padding: 0.75rem;
+    background: #f90;
+    color: #111;
+    font-family: monospace;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.04em;
+}
+.portfolio-merge button.run:hover { background: #ffaa22; }
+.portfolio-merge button.run:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+.portfolio-merge #log {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    color: #888;
+}
+
+.portfolio-merge #log .ok   { color: #4c4; }
+.portfolio-merge #log .err  { color: #e55; }
+.portfolio-merge #log .info { color: #aaa; }
+.portfolio-merge #log .head { color: #fff; font-weight: bold; }
+
+.portfolio-merge .hidden { display: none; }

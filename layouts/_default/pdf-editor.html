@@ -1,0 +1,76 @@
+{{ define "main" }}
+<main class="post pdf-editor">
+  <h1 class="post-title">{{ .Title }}</h1>
+  <p>{{ .Description }}</p>
+
+  <div class="pdf-workspace">
+    <div class="pdf-drop" id="pdf-drop">
+      <div>
+        <p class="pdf-drop-title">Drop PDFs here</p>
+        <p class="pdf-note">Your files stay in this browser.</p>
+      </div>
+      <input id="pdf-input" type="file" accept=".pdf,application/pdf" multiple hidden>
+      <button type="button" class="pdf-primary" id="pdf-add" disabled>Add PDFs</button>
+    </div>
+    <p class="pdf-note" id="pdf-status" role="status"></p>
+    <ul class="pdf-errors" id="pdf-errors" aria-label="PDF import errors" hidden></ul>
+
+    <div id="pdf-work" hidden>
+      <div class="pdf-export">
+        <p class="pdf-note" id="pdf-count"></p>
+        <button type="button" class="pdf-primary" id="pdf-download" disabled>Download PDF</button>
+      </div>
+
+      <section class="pdf-section" aria-labelledby="pdf-files-heading">
+        <h2 id="pdf-files-heading">Source files</h2>
+        <p class="pdf-note">Drag a file to move its pages together.</p>
+        <ol class="pdf-files" id="pdf-files" aria-label="Source files"></ol>
+      </section>
+
+      <section class="pdf-section" aria-labelledby="pdf-pages-heading">
+        <div class="pdf-pages-heading">
+          <div>
+            <h2 id="pdf-pages-heading">Pages</h2>
+            <p class="pdf-note">Drag pages into order. Select pages to rotate or remove them.</p>
+          </div>
+          <button type="button" id="pdf-select-all">Select all</button>
+        </div>
+        <div class="pdf-tools" role="group" aria-label="Selected page actions">
+          <button type="button" id="pdf-left" disabled>↶ Rotate left</button>
+          <button type="button" id="pdf-right" disabled>↷ Rotate right</button>
+          <button type="button" class="pdf-remove" id="pdf-remove" disabled>Remove selected</button>
+          <span class="pdf-note" id="pdf-selected" role="status"></span>
+        </div>
+        <ol class="pdf-pages" id="pdf-pages" aria-label="Pages in output order"></ol>
+      </section>
+    </div>
+  </div>
+
+  <template id="pdf-file-template">
+    <li class="pdf-file">
+      <span class="pdf-handle" aria-hidden="true">⠿</span>
+      <span class="pdf-file-name"></span>
+      <span class="pdf-note pdf-file-count"></span>
+      <div class="pdf-move">
+        <button type="button" data-move="-1" title="Move earlier">↑</button>
+        <button type="button" data-move="1" title="Move later">↓</button>
+      </div>
+    </li>
+  </template>
+  <template id="pdf-page-template">
+    <li class="pdf-page">
+      <div class="pdf-page-top">
+        <span class="pdf-handle" aria-hidden="true">⠿</span>
+        <span class="pdf-position"></span>
+      </div>
+      <label class="pdf-page-select">
+        <input type="checkbox">
+        <span class="pdf-preview" aria-hidden="true"><span>Preview loading…</span></span>
+        <span class="pdf-origin pdf-note"></span>
+      </label>
+    </li>
+  </template>
+  <noscript><p>Enable JavaScript to edit PDFs.</p></noscript>
+</main>
+<script type="module" src="{{ .RelPermalink }}pdf-editor.mjs"></script>
+{{ end }}

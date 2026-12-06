@@ -24,7 +24,7 @@ paginate = 50
     subtitle = ""
     keywords = ""
     copyright = ""
-    menuMore = "Show more"
+    menuMore = "Web Apps"
     readMore = "Read more"
     readOtherPosts = "Read other posts"
 
@@ -33,26 +33,40 @@ paginate = 50
       logoHomeLink = "/"
 
     [languages.en.menu]
+      # Prioritize the main site links ahead of the tools in the overflow menu.
       [[languages.en.menu.main]]
         identifier = "about"
         name = "About"
         url = "/about"
+        weight = 1
       [[languages.en.menu.main]]
         identifier = "cv"
         name = "CV"
         url = "/cv"
+        weight = 1
       [[languages.en.menu.main]]
         identifier = "physics"
         name = "Physics"
         url = "/physics"
+        weight = 1
       [[languages.en.menu.main]]
         identifier = "Books"
         name = "Book Reviews"
         url = "/books"
+        weight = 1
       [[languages.en.menu.main]]
         identifier = "reading papers"
         name = "Reading Papers"
         url = "/reading_papers"
+        weight = 1
+      [[languages.en.menu.main]]
+        identifier = "portfolio-merge"
+        name = "DEGIRO to Yahoo Finance"
+        url = "/portfolio_merge/"
+      [[languages.en.menu.main]]
+        identifier = "ov"
+        name = "OV"
+        url = "/ov/"
 
 [markup]
   [markup.goldmark]
