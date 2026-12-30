@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Drill — Tiếng Việt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<script src="data/lesson_01.js"></script>
+<script src="data/lesson_02.js"></script>
+<script src="data/lesson_03.js"></script>
+<script src="data/lesson_04.js"></script>
+<script src="data/lesson_05.js"></script>
+<script src="data/lesson_06.js"></script>
+<script src="data/lesson_07.js"></script>
+<script src="data/lesson_08.js"></script>
+<script src="data/lesson_09.js"></script>
+<script src="data/lesson_10.js"></script>
+<script src="data/lesson_11.js"></script>
+<script src="data/lesson_12.js"></script>
+<script src="data/lesson_13.js"></script>
+<script src="data/lesson_14.js"></script>
+<style>
+  :root {
+    --navy:    #0f1923;
+    --navy-2:  #162130;
+    --navy-3:  #1e2f42;
+    --navy-4:  #253548;
+    --teal:    #00d4aa;
+    --teal-dim:#00a888;
+    --gold:    #ffd166;
+    --coral:   #ff6b6b;
+    --coral-dim:#e05555;
+    --green:   #4ade80;
+    --white:   #f0f4f8;
+    --muted:   #7a95aa;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+    --radius:  16px;
+    --radius-sm: 10px;
+    --tr: 0.22s cubic-bezier(.4,0,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 700;
+    color: var(--teal); letter-spacing: -0.02em; text-decoration: none;
+  }
+  .logo span { color: var(--white); font-style: italic; }
+  .header-pills { display: flex; gap: 10px; }
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 999px; padding: 5px 12px;
+    font-size: 0.82rem; font-weight: 700;
+  }
+  .pill.streak { color: var(--coral); }
+  .pill.score  { color: var(--gold); }
+
+  /* ── SCREENS ── */
+  main { flex: 1; overflow-y: auto; padding-bottom: 40px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .28s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .inner { max-width: 700px; margin: 0 auto; padding: 28px 16px; }
+
+  /* ── SETUP SCREEN ── */
+  .setup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem; font-weight: 700; margin-bottom: 6px;
+  }
+  .setup-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+  .algo-note {
+    background: var(--navy-3); border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 24px; line-height: 1.5;
+  }
+  .algo-note strong { color: var(--teal); }
+
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px; margin-bottom: 28px;
+  }
+  .lesson-card {
+    background: var(--card-bg); border: 2px solid var(--card-border);
+    border-radius: var(--radius); padding: 16px 18px;
+    cursor: pointer; transition: border-color var(--tr), box-shadow var(--tr);
+    user-select: none; position: relative;
+  }
+  .lesson-card.selected {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 1px var(--teal), 0 6px 24px rgba(0,212,170,.15);
+  }
+  .lesson-card:hover { border-color: rgba(0,212,170,.4); }
+  .lc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .lc-num {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 900; color: var(--navy);
+  }
+  .lc-name { font-weight: 800; font-size: 0.95rem; }
+  .lc-meta { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+  .lc-check {
+    margin-left: auto; width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--card-border); background: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; transition: all var(--tr);
+  }
+  .lesson-card.selected .lc-check {
+    background: var(--teal); border-color: var(--teal); color: var(--navy);
+  }
+  /* Mastery bar */
+  .mastery-bar {
+    height: 5px; border-radius: 99px;
+    background: var(--navy-4); overflow: hidden; margin-bottom: 6px;
+  }
+  .mastery-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    transition: width .5s ease;
+  }
+  .mastery-label { font-size: 0.7rem; color: var(--muted); }
+  .bucket-row {
+    display: flex; gap: 2px; margin-bottom: 6px;
+  }
+  .bucket-seg {
+    height: 4px; flex: 1; border-radius: 2px;
+    background: var(--navy-4); transition: background .3s;
+  }
+  .bucket-seg.b1 { background: var(--coral); }
+  .bucket-seg.b2 { background: #f4a261; }
+  .bucket-seg.b3 { background: var(--gold); }
+  .bucket-seg.b4 { background: #74c69d; }
+  .bucket-seg.b5 { background: var(--teal); }
+
+  /* Setup footer */
+  .setup-footer {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-start {
+    padding: 14px 32px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+    color: var(--navy); font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 900; border: none; cursor: pointer;
+    transition: opacity var(--tr), transform var(--tr);
+    letter-spacing: .02em;
+  }
+  .btn-start:hover { opacity: .88; transform: translateY(-1px); }
+  .btn-start:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    padding: 13px 20px; border-radius: var(--radius);
+    background: none; border: 1px solid var(--card-border);
+    color: var(--muted); font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    transition: border-color var(--tr), color var(--tr);
+  }
+  .btn-ghost:hover { border-color: var(--coral); color: var(--coral); }
+  .sel-count { color: var(--muted); font-size: 0.85rem; }
+
+  /* Direction toggles */
+  .dir-toggle-row {
+    display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .dir-btn {
+    padding: 8px 16px; border-radius: 999px;
+    border: 1.5px solid var(--card-border);
+    background: var(--card-bg); color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; transition: all var(--tr);
+  }
+  .dir-btn.active { border-color: var(--teal); color: var(--teal); background: rgba(0,212,170,.08); }
+
+  /* ── DRILL SCREEN ── */
+  .drill-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+  }
+  .btn-quit {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+    transition: color var(--tr);
+  }
+  .btn-quit:hover { color: var(--coral); }
+  .session-stats { display: flex; gap: 10px; }
+
+  /* Bucket distribution bar */
+  .dist-bar { display: flex; gap: 3px; height: 6px; border-radius: 4px; overflow: hidden; margin-bottom: 24px; }
+  .dist-seg { transition: flex .5s ease; border-radius: 2px; }
+  .dist-seg.b1 { background: var(--coral); }
+  .dist-seg.b2 { background: #f4a261; }
+  .dist-seg.b3 { background: var(--gold); }
+  .dist-seg.b4 { background: #74c69d; }
+  .dist-seg.b5 { background: var(--teal); }
+  .dist-label { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-top: 4px; margin-bottom: 20px; }
+
+  /* Question card */
+  .q-card {
+    background: var(--navy-2); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 28px 24px;
+    margin-bottom: 20px; text-align: center; position: relative;
+    transition: border-color .2s;
+  }
+  .q-direction {
+    font-size: 0.72rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px;
+  }
+  .q-word {
+    font-size: 2.2rem; font-weight: 900; color: var(--white);
+    line-height: 1.2; margin-bottom: 10px;
+  }
+  .q-lesson-tag {
+    display: inline-block; background: rgba(0,212,170,.12);
+    color: var(--teal); font-size: 0.7rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  /* Example sentence shown after answer */
+  .q-example {
+    margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.83rem; color: var(--muted);
+    display: none; text-align: left;
+  }
+  .q-example.visible { display: block; animation: fadeUp .2s ease; }
+  .q-example .ex-viet { color: var(--teal); font-weight: 700; margin-bottom: 2px; }
+  .q-example .ex-eng  { color: var(--muted); }
+
+  /* Answer options */
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 20px;
+  }
+  .opt-btn {
+    background: var(--card-bg); border: 2px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 16px 12px;
+    color: var(--white); font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem; font-weight: 700; cursor: pointer;
+    transition: border-color var(--tr), background var(--tr), color var(--tr), transform var(--tr);
+    text-align: center; line-height: 1.3;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--teal); background: rgba(0,212,170,.08);
+    transform: translateY(-1px);
+  }
+  .opt-btn.correct {
+    border-color: var(--green); background: rgba(74,222,128,.12); color: var(--green);
+  }
+  .opt-btn.wrong {
+    border-color: var(--coral); background: rgba(255,107,107,.12); color: var(--coral);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* Next button */
+  .drill-next-row { display: flex; justify-content: flex-end; }
+  .btn-next {
+    padding: 13px 30px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+    color: var(--navy); font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 900; border: none; cursor: pointer;
+    transition: opacity var(--tr), transform var(--tr);
+    display: none;
+  }
+  .btn-next.visible { display: block; animation: fadeUp .2s ease; }
+  .btn-next:hover { opacity: .88; transform: translateY(-1px); }
+
+  /* Feedback flash on q-card */
+  .q-card.flash-correct { border-color: var(--green); }
+  .q-card.flash-wrong   { border-color: var(--coral); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .q-word { font-size: 1.7rem; }
+    .lesson-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="./">Tiếng <span>Việt</span></a>
+  <div class="header-pills" id="headerPills" style="display:none">
+    <div class="pill streak">🔥 <span id="streakDisp">0</span></div>
+    <div class="pill score">✓ <span id="scoreDisp">0</span> / <span id="totalDisp">0</span></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══ SETUP SCREEN ══ -->
+  <div class="screen active" id="setupScreen">
+    <div class="inner">
+      <div class="setup-title">Word Drill</div>
+      <div class="setup-sub">Endless vocabulary practice with smart repetition.</div>
+      <div class="algo-note">
+        <strong>How it works:</strong> Each word lives in one of 5 buckets.
+        Correct answer → moves up. Wrong answer → drops to bucket 1.
+        Lower buckets get drawn <strong>more often</strong> (16× more than bucket 5),
+        so words you struggle with keep coming back until you've truly nailed them.
+        Progress is saved in your browser.
+      </div>
+
+      <div style="font-weight:800; font-size:0.85rem; margin-bottom:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;">Quiz direction</div>
+      <div class="dir-toggle-row" id="dirToggle">
+        <button class="dir-btn active" data-dir="both" onclick="setDir(this)">Both directions</button>
+        <button class="dir-btn" data-dir="vn-en" onclick="setDir(this)">Viet → English</button>
+        <button class="dir-btn" data-dir="en-vn" onclick="setDir(this)">English → Viet</button>
+      </div>
+
+      <div style="font-weight:800; font-size:0.85rem; margin-bottom:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;">Select lessons</div>
+      <div class="lesson-grid" id="lessonGrid"></div>
+
+      <div class="setup-footer">
+        <button class="btn-start" id="startBtn" onclick="startDrill()" disabled>Start Drill →</button>
+        <span class="sel-count" id="selCount">0 lessons selected</span>
+        <button class="btn-ghost" onclick="confirmReset()">Reset progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DRILL SCREEN ══ -->
+  <div class="screen" id="drillScreen">
+    <div class="inner">
+      <div class="drill-top">
+        <button class="btn-quit" onclick="quitDrill()">← Back to setup</button>
+        <div class="session-stats" id="headerPillsDrill" style="display:flex">
+          <div class="pill streak">🔥 <span id="streakDisp2">0</span></div>
+          <div class="pill score">✓ <span id="scoreDisp2">0</span> / <span id="totalDisp2">0</span></div>
+        </div>
+      </div>
+
+      <!-- Bucket distribution -->
+      <div class="dist-bar" id="distBar"></div>
+      <div class="dist-label">
+        <span style="color:var(--coral)">New</span>
+        <span style="color:var(--teal)">Mastered</span>
+      </div>
+
+      <!-- Question -->
+      <div class="q-card" id="qCard">
+        <div class="q-direction" id="qDirection"></div>
+        <div class="q-word" id="qWord"></div>
+        <div class="q-lesson-tag" id="qTag"></div>
+        <div class="q-example" id="qExample">
+          <div class="ex-viet" id="exViet"></div>
+          <div class="ex-eng"  id="exEng"></div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-grid" id="optionsGrid"></div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────────────────
+
+const ALL_VOCAB = [
+  ...(typeof VOCAB_1  !== 'undefined' ? VOCAB_1  : []),
+  ...(typeof VOCAB_2  !== 'undefined' ? VOCAB_2  : []),
+  ...(typeof VOCAB_3  !== 'undefined' ? VOCAB_3  : []),
+  ...(typeof VOCAB_4  !== 'undefined' ? VOCAB_4  : []),
+  ...(typeof VOCAB_5  !== 'undefined' ? VOCAB_5  : []),
+  ...(typeof VOCAB_6  !== 'undefined' ? VOCAB_6  : []),
+  ...(typeof VOCAB_7  !== 'undefined' ? VOCAB_7  : []),
+  ...(typeof VOCAB_8  !== 'undefined' ? VOCAB_8  : []),
+  ...(typeof VOCAB_9  !== 'undefined' ? VOCAB_9  : []),
+  ...(typeof VOCAB_10 !== 'undefined' ? VOCAB_10 : []),
+  ...(typeof VOCAB_11 !== 'undefined' ? VOCAB_11 : []),
+  ...(typeof VOCAB_12 !== 'undefined' ? VOCAB_12 : []),
+  ...(typeof VOCAB_13 !== 'undefined' ? VOCAB_13 : []),
+  ...(typeof VOCAB_14 !== 'undefined' ? VOCAB_14 : []),
+];
+
+const LESSONS_META = [
+  { num:  1, title: LESSON_1?.title  || "Lesson 1"  },
+  { num:  2, title: LESSON_2?.title  || "Lesson 2"  },
+  { num:  3, title: LESSON_3?.title  || "Lesson 3"  },
+  { num:  4, title: LESSON_4?.title  || "Lesson 4"  },
+  { num:  5, title: LESSON_5?.title  || "Lesson 5"  },
+  { num:  6, title: LESSON_6?.title  || "Lesson 6"  },
+  { num:  7, title: LESSON_7?.title  || "Lesson 7"  },
+  { num:  8, title: LESSON_8?.title  || "Lesson 8"  },
+  { num:  9, title: LESSON_9?.title  || "Lesson 9"  },
+  { num: 10, title: LESSON_10?.title || "Lesson 10" },
+  { num: 11, title: LESSON_11?.title || "Lesson 11" },
+  { num: 12, title: LESSON_12?.title || "Lesson 12" },
+  { num: 13, title: LESSON_13?.title || "Lesson 13" },
+  { num: 14, title: LESSON_14?.title || "Lesson 14" },
+];
+
+// ── BUCKET STATE ────────────────────────────────────────────────────────────
+// buckets: { wordId → 1..5 }
+// Weight per bucket: 16 / 8 / 4 / 2 / 1
+const BUCKET_WEIGHTS = [0, 16, 8, 4, 2, 1];
+
+let buckets = {};
+
+function loadBuckets() {
+  try { buckets = JSON.parse(localStorage.getItem('viet_drill_buckets') || '{}'); }
+  catch { buckets = {}; }
+}
+function saveBuckets() {
+  localStorage.setItem('viet_drill_buckets', JSON.stringify(buckets));
+}
+function getBucket(id) { return buckets[id] || 1; }
+function setBucket(id, b) {
+  buckets[id] = Math.max(1, Math.min(5, b));
+  saveBuckets();
+}
+
+// ── DIRECTION ───────────────────────────────────────────────────────────────
+let drillDir = 'both'; // 'both' | 'vn-en' | 'en-vn'
+
+function setDir(btn) {
+  drillDir = btn.dataset.dir;
+  document.querySelectorAll('.dir-btn').forEach(b => b.classList.toggle('active', b === btn));
+}
+
+// ── SELECTION ───────────────────────────────────────────────────────────────
+let selectedLessons = new Set();
+
+function toggleLesson(num) {
+  if (selectedLessons.has(num)) selectedLessons.delete(num);
+  else selectedLessons.add(num);
+  updateSetupUI();
+}
+
+function updateSetupUI() {
+  document.querySelectorAll('.lesson-card').forEach(card => {
+    const n = +card.dataset.lesson;
+    card.classList.toggle('selected', selectedLessons.has(n));
+    card.querySelector('.lc-check').textContent = selectedLessons.has(n) ? '✓' : '';
+  });
+  const cnt = selectedLessons.size;
+  document.getElementById('selCount').textContent =
+    cnt === 0 ? 'No lessons selected' : `${cnt} lesson${cnt > 1 ? 's' : ''} selected`;
+  document.getElementById('startBtn').disabled = cnt === 0;
+}
+
+// ── SETUP RENDER ────────────────────────────────────────────────────────────
+function renderSetup() {
+  loadBuckets();
+  const grid = document.getElementById('lessonGrid');
+  grid.innerHTML = '';
+
+  for (const meta of LESSONS_META) {
+    const words = ALL_VOCAB.filter(w => w.lesson === meta.num);
+    if (words.length === 0) continue;
+
+    const total = words.length;
+    const bCounts = [0, 0, 0, 0, 0, 0]; // index 1-5
+    for (const w of words) bCounts[getBucket(w.id)]++;
+    const mastered  = bCounts[4] + bCounts[5]; // buckets 4+5
+    const mastPct   = total > 0 ? Math.round(mastered / total * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
+    card.dataset.lesson = meta.num;
+    card.onclick = () => toggleLesson(meta.num);
+
+    // Bucket color segments
+    const bucketSegs = [1,2,3,4,5].map(b => {
+      const pct = total > 0 ? (bCounts[b] / total * 100).toFixed(1) : 0;
+      return `<div class="bucket-seg b${b}" style="flex:${bCounts[b] || 0.2}"></div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="lc-header">
+        <div class="lc-num">${meta.num}</div>
+        <div>
+          <div class="lc-name">Lesson ${meta.num}: ${meta.title}</div>
+          <div class="lc-meta">${total} words</div>
+        </div>
+        <div class="lc-check"></div>
+      </div>
+      <div class="bucket-row">${bucketSegs}</div>
+      <div class="mastery-bar"><div class="mastery-fill" style="width:${mastPct}%"></div></div>
+      <div class="mastery-label">${mastPct}% mastered (buckets 4–5)</div>
+    `;
+    grid.appendChild(card);
+  }
+  updateSetupUI();
+}
+
+// ── DRILL STATE ─────────────────────────────────────────────────────────────
+let activePool    = [];
+let lastWordId    = null;
+let currentWord   = null;
+let currentDir    = 'vn-en';
+let answered      = false;
+let sessionRight  = 0;
+let sessionTotal  = 0;
+let streak        = 0;
+
+function weightedPick(pool) {
+  // Never pick the same word twice in a row
+  const eligible = pool.length > 1 ? pool.filter(w => w.id !== lastWordId) : pool;
+  const total = eligible.reduce((s, w) => s + BUCKET_WEIGHTS[getBucket(w.id)], 0);
+  let r = Math.random() * total;
+  for (const w of eligible) {
+    r -= BUCKET_WEIGHTS[getBucket(w.id)];
+    if (r <= 0) return w;
+  }
+  return eligible[eligible.length - 1];
+}
+
+function getDistractors(target, count = 3) {
+  // Prefer words from the active pool; fall back to all vocab for variety
+  const pool = [...activePool, ...ALL_VOCAB].filter(
+    (w, i, arr) => w.id !== target.id && arr.findIndex(x => x.id === w.id) === i
+  );
+  // Shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+// ── START ────────────────────────────────────────────────────────────────────
+function startDrill() {
+  activePool = ALL_VOCAB.filter(w => selectedLessons.has(w.lesson));
+  if (activePool.length === 0) return;
+  sessionRight = 0; sessionTotal = 0; streak = 0;
+  lastWordId = null;
+  showScreen('drillScreen');
+  document.getElementById('headerPills').style.display = 'none';
+  nextQuestion();
+}
+
+function quitDrill() {
+  showScreen('setupScreen');
+  renderSetup();
+}
+
+// ── QUESTION ─────────────────────────────────────────────────────────────────
+function nextQuestion() {
+  answered = false;
+  currentWord = weightedPick(activePool);
+  lastWordId  = currentWord.id;
+
+  // Pick direction
+  if (drillDir === 'vn-en')       currentDir = 'vn-en';
+  else if (drillDir === 'en-vn')  currentDir = 'en-vn';
+  else                             currentDir = Math.random() < 0.5 ? 'vn-en' : 'en-vn';
+
+  const isVnEn = currentDir === 'vn-en';
+  const qText   = isVnEn ? currentWord.word : currentWord.eng;
+  const correct = isVnEn ? currentWord.eng  : currentWord.word;
+
+  // Reset card style
+  const qCard = document.getElementById('qCard');
+  qCard.classList.remove('flash-correct', 'flash-wrong');
+  document.getElementById('qExample').classList.remove('visible');
+
+  // Populate header
+  document.getElementById('qDirection').textContent =
+    isVnEn ? 'Vietnamese → English' : 'English → Vietnamese';
+  document.getElementById('qWord').textContent = qText;
+  document.getElementById('qTag').textContent = `Lesson ${currentWord.lesson}`;
+
+  // Distractors
+  const distractors = getDistractors(currentWord, 3);
+  const options = [currentWord, ...distractors];
+  shuffle(options);
+
+  // Render option buttons
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  for (const opt of options) {
+    const label = isVnEn ? opt.eng : opt.word;
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = label;
+    btn.onclick = () => handleAnswer(btn, opt.id === currentWord.id, correct);
+    grid.appendChild(btn);
+  }
+
+  updateStats();
+  updateDistBar();
+}
+
+function handleAnswer(clickedBtn, isCorrect, correct) {
+  if (answered) return;
+  answered = true;
+  sessionTotal++;
+
+  // Highlight buttons
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correct) btn.classList.add('correct');
+  });
+  if (!isCorrect) clickedBtn.classList.add('wrong');
+
+  // Update bucket
+  const currentBucket = getBucket(currentWord.id);
+  if (isCorrect) {
+    sessionRight++;
+    streak++;
+    setBucket(currentWord.id, currentBucket + 1);
+  } else {
+    streak = 0;
+    setBucket(currentWord.id, 1);
+  }
+
+  // Flash card border
+  const qCard = document.getElementById('qCard');
+  qCard.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
+
+  // Show example if available
+  if (currentWord.examples && currentWord.examples.length > 0) {
+    const ex = currentWord.examples[0];
+    document.getElementById('exViet').textContent = ex.viet;
+    document.getElementById('exEng').textContent  = ex.eng;
+    document.getElementById('qExample').classList.add('visible');
+  }
+
+  setTimeout(nextQuestion, isCorrect ? 1000 : 1500);
+  updateStats();
+  updateDistBar();
+}
+
+// ── UI HELPERS ───────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('streakDisp2').textContent = streak;
+  document.getElementById('scoreDisp2').textContent  = sessionRight;
+  document.getElementById('totalDisp2').textContent  = sessionTotal;
+}
+
+function updateDistBar() {
+  const bar = document.getElementById('distBar');
+  const counts = [0, 0, 0, 0, 0, 0];
+  for (const w of activePool) counts[getBucket(w.id)]++;
+  const total = activePool.length;
+  bar.innerHTML = [1,2,3,4,5].map(b =>
+    `<div class="dist-seg b${b}" style="flex:${counts[b] || 0.01}" title="Bucket ${b}: ${counts[b]} words"></div>`
+  ).join('');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function confirmReset() {
+  if (confirm('Reset all bucket progress? This cannot be undone.')) {
+    buckets = {};
+    saveBuckets();
+    renderSetup();
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+loadBuckets();
+renderSetup();
+</script>
+</body>
+</html>

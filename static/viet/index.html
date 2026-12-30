@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiếng Việt — Learn Vietnamese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #ffffff;
+    --navy-2: #f7fafb;
+    --navy-3: #eef4f5;
+    --navy-4: #e2ebed;
+    --teal: #198639;
+    --teal-dim: #146c2f;
+    --teal-glow: rgba(88, 204, 2, .15);
+    --gold: #a76600;
+    --gold-dim: #885100;
+    --coral: #c33b3b;
+    --coral-dim: #a52c2c;
+    --white: #263b45;
+    --muted: #657d85;
+    --card-bg: #ffffff;
+    --card-border: #dce6e8;
+    --radius: 18px;
+    --radius-sm: 14px;
+    --transition: 0.18s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 700;
+    color: var(--teal);
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    user-select: none;
+  }
+  .logo span { color: var(--white); font-style: italic; }
+  .header-stats { display: flex; align-items: center; gap: 16px; }
+  .stat-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem; font-weight: 700;
+  }
+  .stat-pill.xp { color: var(--gold); }
+  .stat-pill.streak { color: var(--coral); }
+  .stat-icon { font-size: 1rem; }
+
+  /* ── MAIN CONTENT ── */
+  main { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+  .screen { display: none; animation: fadeUp 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .screen-inner { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── BOTTOM NAV ── */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,25,35,0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--card-border);
+    display: flex;
+  }
+  .nav-btn {
+    flex: 1; background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    padding: 10px 2px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.03em;
+    transition: color var(--transition);
+    text-transform: uppercase;
+  }
+  .nav-btn .nav-icon { font-size: 1.3rem; transition: transform var(--transition); }
+  .nav-btn.active { color: var(--teal); }
+  .nav-btn.active .nav-icon { transform: translateY(-2px); }
+  .nav-btn:hover { color: var(--white); }
+
+  /* ── SECTION HEADINGS ── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+  /* ── LESSON CARDS ── */
+  .lesson-grid { display: flex; flex-direction: column; gap: 14px; }
+  .lesson-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .lesson-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .lesson-card.unlocked:hover {
+    border-color: rgba(0,212,170,0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,170,0.12);
+  }
+  .lesson-card.unlocked:hover::before { opacity: 1; }
+  .lesson-card.locked { opacity: 0.4; cursor: not-allowed; }
+  .lesson-card-header { display: flex; align-items: center; gap: 14px; }
+  .lesson-num {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal), #00a888);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 900; color: var(--navy);
+    flex-shrink: 0;
+  }
+  .lesson-card.locked .lesson-num { background: var(--navy-4); color: var(--muted); }
+  .lesson-info { flex: 1; }
+  .lesson-name { font-weight: 800; font-size: 1rem; margin-bottom: 2px; }
+  .lesson-meta { font-size: 0.78rem; color: var(--muted); }
+  .lesson-progress-bar {
+    margin-top: 12px; height: 5px; border-radius: 99px;
+    background: var(--navy-4);
+    overflow: hidden;
+  }
+  .lesson-progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    transition: width 0.6s ease;
+  }
+  .lock-icon { font-size: 1.2rem; color: var(--muted); }
+
+  /* ── LESSON VIEWER ── */
+  .lesson-viewer { display: none; }
+  .lesson-viewer.active { display: block; }
+  .back-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--teal); font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 20px; padding: 0;
+    transition: opacity var(--transition);
+  }
+  .back-btn:hover { opacity: 0.75; }
+  .lesson-tabs {
+    display: flex; gap: 6px;
+    background: var(--navy-2);
+    border-radius: 12px; padding: 5px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; cursor: pointer;
+    color: var(--muted); font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    padding: 9px 6px; border-radius: 8px;
+    transition: all var(--transition);
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--teal); color: var(--navy);
+  }
+
+  /* Dialogues */
+  .dialogue-block { margin-bottom: 28px; }
+  .dialogue-label {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--teal);
+    margin-bottom: 12px;
+  }
+  .dialogue-lines { display: flex; flex-direction: column; gap: 10px; }
+  .dialogue-line {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .speaker-badge {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 900; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .speaker-A { background: rgba(0,212,170,0.18); color: var(--teal); }
+  .speaker-B { background: rgba(255,209,102,0.18); color: var(--gold); }
+  .line-content { flex: 1; }
+  .line-viet {
+    font-size: 1rem; font-weight: 700; margin-bottom: 3px;
+    line-height: 1.4;
+  }
+  .line-eng {
+    font-size: 0.82rem; color: var(--muted); font-style: italic;
+    line-height: 1.4;
+  }
+  .toggle-trans-btn {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 99px; color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 700;
+    padding: 6px 14px; cursor: pointer; margin-bottom: 16px;
+    transition: all var(--transition);
+  }
+  .toggle-trans-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .translations-hidden .line-eng { display: none; }
+
+  /* Grammar */
+  .grammar-point {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px;
+    margin-bottom: 14px;
+  }
+  .grammar-num {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+  }
+  .grammar-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 10px; }
+  .grammar-body { font-size: 0.88rem; color: #465e66; line-height: 1.65; }
+  .grammar-frame {
+    background: var(--navy-3); border-radius: 8px;
+    padding: 10px 14px; margin: 10px 0;
+    font-weight: 800; font-size: 0.88rem;
+    color: var(--teal); letter-spacing: 0.03em;
+    font-family: 'Courier New', monospace;
+  }
+  .grammar-example {
+    margin-top: 8px; font-style: italic; font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .grammar-example strong { color: var(--white); font-style: normal; }
+
+  /* Cultural note */
+  .cultural-card {
+    background: linear-gradient(135deg, rgba(0,212,170,0.1), rgba(255,209,102,0.06));
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: var(--radius); padding: 22px;
+    margin-bottom: 16px;
+  }
+  .cultural-label {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 10px;
+  }
+  .cultural-body { font-size: 0.92rem; line-height: 1.7; color: #465e66; }
+  .saying-card {
+    background: linear-gradient(135deg, rgba(255,209,102,0.12), rgba(255,107,107,0.06));
+    border: 1px solid rgba(255,209,102,0.2);
+    border-radius: var(--radius); padding: 22px; text-align: center;
+  }
+  .saying-label {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+  }
+  .saying-viet {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-style: italic;
+    color: var(--gold); margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .saying-eng { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+  .start-ex-btn {
+    width: 100%; background: linear-gradient(135deg, var(--teal), #00b894);
+    color: var(--navy); border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 900;
+    padding: 16px; cursor: pointer; margin-top: 24px;
+    transition: transform var(--transition), box-shadow var(--transition);
+    letter-spacing: 0.02em;
+  }
+  .start-ex-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,212,170,0.35);
+  }
+
+  /* ── FLASHCARDS ── */
+  .flashcard-progress-wrap {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .flashcard-progress-bar {
+    flex: 1; height: 8px; background: var(--navy-3); border-radius: 99px; overflow: hidden;
+  }
+  .flashcard-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 99px; transition: width 0.4s ease;
+  }
+  .flashcard-count { font-size: 0.82rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+  .flashcard-scene {
+    perspective: 1200px;
+    width: 100%; height: 240px; margin-bottom: 24px; cursor: pointer;
+  }
+  .flashcard-inner {
+    width: 100%; height: 100%;
+    position: relative; transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px 24px; text-align: center;
+    border: 1px solid var(--card-border);
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, var(--navy-2), var(--navy-3));
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, rgba(0,212,170,0.12), rgba(0,168,136,0.08));
+    border-color: rgba(0,212,170,0.2);
+    transform: rotateY(180deg);
+  }
+  .fc-hint {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+  }
+  .fc-viet {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 700; color: var(--white);
+    margin-bottom: 8px;
+  }
+  .fc-lesson-tag {
+    font-size: 0.72rem; font-weight: 700; color: var(--teal);
+    background: rgba(0,212,170,0.12); border-radius: 99px;
+    padding: 3px 10px;
+  }
+  .fc-eng { font-size: 1.1rem; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+  .fc-example { font-size: 0.82rem; color: var(--muted); font-style: italic; line-height: 1.5; }
+  .fc-example strong { color: var(--white); font-style: normal; }
+
+  .flashcard-actions { display: flex; gap: 12px; }
+  .fc-action {
+    flex: 1; border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 800;
+    padding: 14px; cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .fc-action:hover { transform: translateY(-2px); }
+  .fc-action.learning {
+    background: rgba(255,107,107,0.15); color: var(--coral);
+    border: 1.5px solid rgba(255,107,107,0.3);
+  }
+  .fc-action.know {
+    background: rgba(0,212,170,0.15); color: var(--teal);
+    border: 1.5px solid rgba(0,212,170,0.3);
+  }
+  .fc-action.learning:hover { box-shadow: 0 4px 16px rgba(255,107,107,0.2); }
+  .fc-action.know:hover { box-shadow: 0 4px 16px rgba(0,212,170,0.2); }
+  .fc-flip-hint {
+    text-align: center; font-size: 0.75rem; color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .fc-done-screen {
+    text-align: center; padding: 40px 20px;
+    display: none;
+  }
+  .fc-done-screen.show { display: block; }
+  .fc-done-emoji { font-size: 3rem; margin-bottom: 12px; }
+  .fc-done-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+  .fc-done-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .fc-restart-btn {
+    background: var(--teal); color: var(--navy);
+    border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
+    padding: 14px 32px; cursor: pointer;
+    transition: transform var(--transition);
+  }
+  .fc-restart-btn:hover { transform: translateY(-2px); }
+
+  /* ── EXERCISES ── */
+  .ex-progress-wrap {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .ex-progress-bar {
+    flex: 1; height: 8px; background: var(--navy-3); border-radius: 99px; overflow: hidden;
+  }
+  .ex-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 99px; transition: width 0.4s ease;
+  }
+  .ex-count { font-size: 0.82rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .ex-hearts { display: flex; gap: 4px; }
+  .heart { font-size: 1rem; transition: opacity 0.3s; }
+  .heart.lost { opacity: 0.2; }
+
+  .ex-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 24px;
+    margin-bottom: 20px;
+  }
+  .ex-type-label {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 14px;
+  }
+  .ex-question {
+    white-space: pre-line; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; line-height: 1.3;
+  }
+  .ex-question-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
+
+  /* Multiple choice */
+  .translation-hint { color: var(--muted); margin: 0 0 18px; }
+  .translation-hint summary { cursor: pointer; color: var(--teal); }
+  .translation-hint p { margin: 8px 0; }
+  .transform-label { display: block; margin-bottom: 6px; font-size: .85rem; color: var(--muted); }
+  .transform-input { display: block; width: 100%; padding: 14px; margin: 0 0 14px; border: 1px solid var(--muted); border-radius: 10px; font: inherit; background: transparent; color: inherit; }
+  .mc-options { display: flex; flex-direction: column; gap: 10px; }
+  .mc-option {
+    background: var(--navy-2); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 14px 18px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 700; color: var(--white) !important;
+    text-align: left; transition: all var(--transition);
+    width: 100%;
+  }
+  .mc-option:hover:not(:disabled) {
+    border-color: var(--teal); background: rgba(0,212,170,0.08);
+  }
+  .mc-option.correct { border-color: var(--teal); background: rgba(0,212,170,0.15); color: var(--teal); }
+  .mc-option.wrong { border-color: var(--coral); background: rgba(255,107,107,0.12); color: var(--coral); }
+  .mc-option:disabled { cursor: default; }
+
+  /* Word tiles */
+  .word-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .answer-area {
+    min-height: 52px; border: 1.5px dashed var(--card-border);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 16px; cursor: pointer;
+    transition: border-color var(--transition);
+  }
+  .answer-area:hover { border-color: var(--teal); }
+  .answer-area-label {
+    font-size: 0.72rem; color: var(--muted); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .word-tile {
+    background: var(--navy-3); border: 1.5px solid var(--card-border);
+    border-radius: 8px; padding: 7px 13px;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; color: var(--white);
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .word-tile:hover { border-color: var(--teal); background: rgba(0,212,170,0.1); }
+  .word-tile.used { opacity: 0.3; pointer-events: none; }
+  .word-tile.in-answer {
+    background: rgba(0,212,170,0.12); border-color: rgba(0,212,170,0.35); color: var(--teal);
+  }
+
+  /* Fill blank */
+  .fill-sentence {
+    font-size: 1.15rem; font-weight: 700; margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .fill-blank {
+    display: inline-block; min-width: 80px; border-bottom: 2.5px solid var(--teal);
+    padding: 0 6px 2px; color: var(--teal); font-weight: 900;
+    vertical-align: bottom;
+  }
+
+  /* Match pairs */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .match-item {
+    background: var(--navy-2); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 13px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 700; text-align: center;
+    transition: all var(--transition); color: var(--white) !important;
+  }
+  .match-item:hover:not(.matched):not(.wrong-match) { border-color: var(--teal); }
+  .match-item.selected { border-color: var(--gold); background: rgba(255,209,102,0.1); color: var(--gold); }
+  .match-item.matched { border-color: var(--teal); background: rgba(0,212,170,0.12); color: var(--teal); opacity: 0.7; cursor: default; }
+  .match-item.wrong-match { border-color: var(--coral); background: rgba(255,107,107,0.12); }
+
+  /* True/False */
+  .tf-sentence {
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; line-height: 1.5;
+    color: var(--teal);
+  }
+  .tf-translation {
+    font-size: 0.9rem; color: var(--muted); font-style: italic; margin-bottom: 20px;
+  }
+  .tf-buttons { display: flex; gap: 12px; }
+  .tf-btn {
+    flex: 1; border: 1.5px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 16px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: all var(--transition);
+    background: var(--navy-2); color: var(--white) !important;
+  }
+  .tf-btn.true-btn:hover { border-color: var(--teal); background: rgba(0,212,170,0.1); }
+  .tf-btn.false-btn:hover { border-color: var(--coral); background: rgba(255,107,107,0.1); }
+  .tf-btn.correct { border-color: var(--teal); background: rgba(0,212,170,0.15); color: var(--teal); }
+  .tf-btn.wrong { border-color: var(--coral); background: rgba(255,107,107,0.12); color: var(--coral); }
+
+  /* Feedback */
+  .ex-feedback {
+    border-radius: var(--radius-sm); padding: 14px 18px;
+    margin-bottom: 16px; font-size: 0.88rem; font-weight: 700;
+    display: none; line-height: 1.5;
+    animation: feedbackPop 0.25s ease;
+  }
+  @keyframes feedbackPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .ex-feedback.show { display: block; }
+  .ex-feedback.correct { background: rgba(0,212,170,0.12); border: 1px solid rgba(0,212,170,0.3); color: var(--teal); }
+  .ex-feedback.wrong { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: var(--coral); }
+
+  .ex-next-btn {
+    width: 100%; background: var(--teal); color: var(--navy);
+    border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 900;
+    padding: 15px; cursor: pointer; display: none;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .ex-next-btn.show { display: block; animation: feedbackPop 0.2s ease; }
+  .ex-next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,170,0.3); }
+
+  .ex-submit-btn {
+    width: 100%; background: linear-gradient(135deg, var(--teal), #00b894);
+    color: var(--navy); border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 900;
+    padding: 15px; cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .ex-submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,170,0.3); }
+  .ex-submit-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+
+  .ex-complete {
+    text-align: center; padding: 40px 20px; display: none;
+  }
+  .ex-complete.show { display: block; }
+  .ex-complete-icon { font-size: 3.5rem; margin-bottom: 12px; }
+  .ex-complete-title { font-size: 1.5rem; font-weight: 900; color: var(--teal); margin-bottom: 8px; }
+  .ex-complete-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+  .xp-earned { font-size: 1.2rem; font-weight: 800; color: var(--gold); margin-bottom: 24px; }
+  .ex-again-btn {
+    background: var(--navy-3); color: var(--white); border: 1px solid var(--card-border);
+    border-radius: var(--radius); font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 800; padding: 14px 32px; cursor: pointer;
+    margin-right: 10px; transition: border-color var(--transition);
+  }
+  .ex-again-btn:hover { border-color: var(--teal); }
+
+  /* ── XP TOAST ── */
+  .xp-toast {
+    position: fixed; top: 70px; right: 16px; z-index: 999;
+    background: var(--gold); color: var(--navy);
+    border-radius: 99px; padding: 6px 16px;
+    font-weight: 900; font-size: 0.9rem;
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .xp-toast.show {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* ── VOCABULARY ── */
+  .vocab-controls {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .vocab-search {
+    flex: 1; min-width: 180px;
+    background: var(--navy-2); border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm); color: var(--white);
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+    padding: 10px 14px; outline: none;
+    transition: border-color var(--transition);
+  }
+  .vocab-search:focus { border-color: var(--teal); }
+  .vocab-search::placeholder { color: var(--muted); }
+  .filter-pills { display: flex; gap: 6px; }
+  .filter-pill {
+    background: var(--navy-2); border: 1px solid var(--card-border);
+    border-radius: 99px; color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 700;
+    padding: 7px 14px; cursor: pointer;
+    transition: all var(--transition);
+  }
+  .filter-pill.active { background: var(--teal); color: var(--navy); border-color: var(--teal); }
+
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .vocab-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 16px;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .vocab-card:hover {
+    border-color: rgba(0,212,170,0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,212,170,0.1);
+  }
+  .vocab-card.mastered { border-color: rgba(0,212,170,0.25); }
+  .vocab-card.learning { border-color: rgba(255,107,107,0.2); }
+  .vocab-word { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
+  .vocab-eng { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+  .vocab-status {
+    position: absolute; top: 10px; right: 10px;
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .vocab-status.mastered { background: var(--teal); }
+  .vocab-status.learning { background: var(--coral); }
+  .vocab-status.new { background: var(--muted); opacity: 0.4; }
+  .vocab-lesson-tag {
+    font-size: 0.65rem; font-weight: 800; color: var(--teal);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+
+  /* Vocab modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(10,18,26,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal-sheet {
+    background: var(--navy-2); border-top: 1px solid var(--card-border);
+    border-radius: 20px 20px 0 0; padding: 28px 24px 40px;
+    width: 100%; max-width: 680px;
+    transform: translateY(30px); transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-close {
+    float: right; background: var(--navy-3); border: none;
+    border-radius: 50%; width: 32px; height: 32px;
+    color: var(--muted); font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--transition);
+  }
+  .modal-close:hover { background: var(--navy-4); }
+  .modal-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700; color: var(--white);
+    margin-bottom: 4px; clear: both; padding-top: 4px;
+  }
+  .modal-eng { font-size: 1rem; color: var(--teal); font-weight: 700; margin-bottom: 16px; }
+  .modal-section-title {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px; margin-top: 16px;
+  }
+  .modal-examples { display: flex; flex-direction: column; gap: 8px; }
+  .modal-example {
+    background: var(--navy-3); border-radius: 8px; padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+  .modal-example-viet { font-weight: 700; margin-bottom: 2px; }
+  .modal-example-eng { color: var(--muted); font-style: italic; font-size: 0.82rem; }
+
+  /* ── CONFETTI ── */
+  .confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden;
+  }
+  .confetti-particle {
+    position: absolute; width: 8px; height: 8px; border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (min-width: 640px) {
+    .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+    .match-grid { gap: 14px; }
+  }
+
+  /* ── SECTION VIEWER ── */
+  .sec-progress-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+  }
+  .sec-step-label {
+    font-size: 0.72rem; font-weight: 800; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  }
+  .sec-dots { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  .sec-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--navy-4);
+    flex-shrink: 0; transition: background var(--transition);
+  }
+  .sec-dot.past { background: rgba(0,212,170,0.35); }
+  .sec-dot.current { background: var(--teal); }
+  .sec-type-chip {
+    display: inline-block; font-size: 0.64rem; font-weight: 800;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 99px; margin-bottom: 14px;
+  }
+  .sec-type-chip.dialogue { background: rgba(0,212,170,0.1); color: var(--teal); }
+  .sec-type-chip.vocab    { background: rgba(255,209,102,0.1); color: var(--gold); }
+  .sec-type-chip.grammar  { background: rgba(255,107,107,0.1); color: var(--coral); }
+  .sec-type-chip.usage    { background: rgba(116,185,255,0.14); color: #74b9ff; }
+  .sec-type-chip.drill    { background: rgba(255,107,107,0.1); color: var(--coral); }
+  .sec-type-chip.culture  { background: rgba(255,209,102,0.1); color: var(--gold); }
+  .sec-type-chip.practice { background: rgba(0,212,170,0.1); color: var(--teal); }
+  .sec-controls {
+    display: flex; gap: 10px; margin-top: 32px; padding-top: 20px;
+    border-top: 1px solid var(--card-border);
+  }
+  .sec-btn {
+    flex: 1; padding: 14px 10px; border: none; border-radius: var(--radius-sm);
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 800; transition: all var(--transition);
+  }
+  .sec-btn.prev {
+    background: var(--navy-3); color: var(--white); flex: 0 0 90px;
+  }
+  .sec-btn.prev:disabled { opacity: 0.25; cursor: not-allowed; }
+  .sec-btn.next { background: var(--teal); color: var(--navy); }
+  .sec-btn.next.is-last { background: var(--navy-3); color: var(--muted); }
+
+  /* section vocab list */
+  .sec-vocab-grid { display: flex; flex-direction: column; }
+  .sec-vocab-row {
+    display: flex; gap: 0; border-radius: 8px; overflow: hidden;
+  }
+  .sec-vocab-row:nth-child(odd) { background: rgba(255,255,255,0.03); }
+  .sec-vocab-viet { flex: 1; padding: 9px 12px; font-weight: 700; color: var(--teal); font-size: 0.95rem; }
+  .sec-vocab-eng  { flex: 2; padding: 9px 12px; color: var(--white); font-size: 0.9rem; }
+  .sec-vocab-ex   { padding: 0 12px 8px 12px; font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+  /* drill launch card */
+  .drill-launch {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 28px 24px; text-align: center; margin-top: 8px;
+  }
+  .drill-launch-title { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+  .drill-launch-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 22px; }
+  .drill-start-btn {
+    background: var(--coral); color: var(--white); border: none;
+    border-radius: var(--radius-sm); padding: 12px 28px;
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; transition: opacity var(--transition);
+  }
+  .drill-start-btn:hover { opacity: 0.85; }
+  .drill-done-badge {
+    display: inline-block; background: rgba(0,212,170,0.12); color: var(--teal);
+    border-radius: 99px; padding: 6px 18px; font-weight: 800; font-size: 0.85rem;
+  }
+
+  /* practice section */
+  .practice-launch {
+    background: var(--card-bg); border: 1px solid rgba(0,212,170,0.2);
+    border-radius: var(--radius); padding: 28px 24px; text-align: center;
+  }
+  .practice-launch-title { font-size: 1.15rem; font-weight: 900; color: var(--teal); margin-bottom: 8px; }
+  .practice-launch-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 22px; }
+  .practice-start-btn {
+    background: var(--teal); color: var(--navy); border: none;
+    border-radius: var(--radius-sm); padding: 14px 32px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: opacity var(--transition);
+  }
+  .practice-start-btn:hover { opacity: 0.85; }
+  .grammar-body ul, .grammar-body ol {
+    margin: 10px 0 10px 20px;
+  }
+  .grammar-body li {
+    margin-bottom: 6px;
+  }
+  .grammar-body p + p {
+    margin-top: 10px;
+  }
+
+  /* ── REFERENCE ── */
+  .ref-tabs {
+    display: flex; gap: 6px;
+    background: var(--navy-2);
+    border-radius: 12px; padding: 5px;
+    margin-bottom: 24px;
+  }
+  .ref-tab {
+    flex: 1; background: none; border: none; cursor: pointer;
+    color: var(--muted); font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem; font-weight: 700;
+    padding: 9px 6px; border-radius: 8px;
+    transition: all var(--transition);
+    text-align: center;
+  }
+  .ref-tab.active {
+    background: var(--teal); color: var(--navy);
+  }
+  .ref-tab:hover:not(.active) { color: var(--white); }
+
+  .ref-panel { display: none; }
+  .ref-panel.active { display: block; }
+
+  .ref-search {
+    width: 100%;
+    background: var(--navy-2); border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm); color: var(--white);
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+    padding: 10px 14px; outline: none;
+    transition: border-color var(--transition);
+    margin-bottom: 18px;
+  }
+  .ref-search:focus { border-color: var(--teal); }
+  .ref-search::placeholder { color: var(--muted); }
+
+  .ref-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .ref-card-term {
+    font-weight: 800; font-size: 0.98rem; margin-bottom: 6px;
+    color: var(--white);
+  }
+  .ref-card-meta {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .ref-badge {
+    display: inline-block; font-size: 0.65rem; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 99px;
+    background: rgba(255,209,102,0.15); color: var(--gold);
+    border: 1px solid rgba(255,209,102,0.25);
+  }
+  .ref-cat {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .ref-card-desc {
+    font-size: 0.87rem; color: #465e66; line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .ref-card-example {
+    font-size: 0.82rem; color: var(--muted); font-style: italic; margin-top: 4px;
+  }
+  .ref-card-example strong { color: var(--white); font-style: normal; }
+
+  /* Pronunciation */
+  .pron-section-title {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--teal);
+    margin: 24px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .pron-section-title:first-child { margin-top: 0; }
+
+  .pron-tones-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px; margin-bottom: 8px;
+  }
+  .pron-tone-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 14px;
+    text-align: center;
+  }
+  .pron-tone-name {
+    font-weight: 900; font-size: 0.75rem; color: var(--teal);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .pron-tone-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--teal); line-height: 1.2; margin-bottom: 4px;
+  }
+  .pron-tone-contour {
+    font-size: 0.78rem; font-weight: 700; color: var(--gold); margin-bottom: 6px;
+  }
+  .pron-tone-desc {
+    font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px;
+  }
+  .pron-tone-example {
+    font-size: 0.75rem; color: #657d85; font-style: italic;
+  }
+
+  .pron-table {
+    width: 100%; border-collapse: collapse; margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .pron-table th {
+    text-align: left; padding: 7px 10px;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .pron-table td {
+    padding: 9px 10px; vertical-align: top;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+  }
+  .pron-table tr:last-child td { border-bottom: none; }
+  .pron-table .pron-sym { color: var(--teal); font-weight: 800; }
+  .pron-table .pron-hint { color: var(--muted); font-style: italic; font-size: 0.82rem; }
+
+  .pron-empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--muted); font-size: 0.9rem;
+  }
+  .pron-empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+  /* Glossary */
+  .gloss-az-header {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--teal);
+    margin: 20px 0 10px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .gloss-row {
+    display: flex; gap: 0; border-radius: 8px; overflow: hidden;
+  }
+  .gloss-row:nth-child(even) { background: rgba(255,255,255,0.03); }
+  .gloss-viet { flex: 1; padding: 9px 12px; font-weight: 800; color: var(--teal); font-size: 0.95rem; }
+  .gloss-eng  { flex: 2; padding: 9px 12px; color: var(--white); font-size: 0.88rem; }
+  .gloss-lesson { padding: 9px 8px; font-size: 0.7rem; font-weight: 700;
+    color: var(--muted); white-space: nowrap; align-self: center; }
+  .gloss-empty {
+    text-align: center; padding: 30px 0;
+    color: var(--muted); font-size: 0.9rem;
+  }
+  /* A bright, tactile learning interface. */
+  body { background: #f7fafb; }
+  header, nav { background: rgba(255,255,255,.97); border-color: #e3ebed; }
+  .logo, .section-title, .flashcard-front, .flashcard-back, .ref-title, .gloss-title { font-family: 'Nunito', sans-serif; }
+  .logo { font-weight: 900; }
+  .screen-inner { max-width: 720px; }
+  .lesson-card, .ex-card, .drill-launch, .practice-launch, .grammar-point, .cultural-card {
+    border: 2px solid #e4ecee; box-shadow: 0 4px 0 #e4ecee; background: #fff;
+  }
+  .lesson-card { border-radius: 20px; }
+  .lesson-card.unlocked:hover { border-color: #86d65c; box-shadow: 0 4px 0 #c6e8ba; }
+  .lesson-num { color: #fff; background: #58bb18; box-shadow: 0 4px 0 #39921b; border-radius: 15px; }
+  .lesson-progress-fill, .ex-progress-fill { background: #58cc02; }
+  .grammar-body, .cultural-body { color: #465e66; }
+  .grammar-frame { background: #edf9e9; color: #25763b; border-color: #d3efc8; }
+  .sec-vocab-row:nth-child(odd), .gloss-row:nth-child(even) { background: #f4f8f9; }
+  .nav-btn { color: #748a91; }
+  .nav-btn:hover, .nav-btn.active { color: #198639; }
+  .nav-btn.active .nav-icon { transform: translateY(-2px); }
+  .drill-start-btn, .practice-start-btn, .sec-btn.next, .ex-next-btn, .ex-submit-btn, .start-ex-btn {
+    background: #58bd12; color: #173b13; border: 0; border-radius: 14px;
+    box-shadow: 0 4px 0 #39941a; font-weight: 900;
+  }
+  .drill-start-btn:hover, .practice-start-btn:hover, .sec-btn.next:hover, .ex-next-btn:hover, .ex-submit-btn:hover, .start-ex-btn:hover {
+    background: #4bad10; box-shadow: 0 4px 0 #348817;
+  }
+  .drill-start-btn:disabled { opacity: .6; cursor: default; }
+  .drill-start-btn:not(:disabled):active, .sec-btn.next:active, .ex-next-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #39941a; }
+  .sec-btn.prev, .sec-btn.next.is-last, .ex-again-btn { background: #f5f8f9; color: #526a72; border: 2px solid #dce6e8; box-shadow: 0 3px 0 #dce6e8; }
+  .mc-option, .match-item, .tf-btn { border: 2px solid #dce6e8; border-radius: 14px; box-shadow: 0 3px 0 #dce6e8; background: #fff; }
+  .mc-option:hover:not(:disabled) { background: #f1faec; border-color: #88d773; }
+  .mc-option.correct { color: #24763c !important; background: #eaf8e3; border-color: #8bd76c; }
+  .mc-option.wrong { color: #b13636 !important; background: #fff0ef; border-color: #eaa4a0; }
+  .transform-input { background: #f7fafb; border: 2px solid #dce6e8; color: #263b45; min-height: 52px; }
+  .transform-input:focus { outline: 3px solid #d0edc3; border-color: #58bb18; }
+  .translation-hint summary { font-weight: 800; }
+  .ex-feedback.correct { background: #eaf8e3; border-color: #b8e4a5; color: #24763c; }
+  .ex-feedback.wrong { background: #fff0ef; border-color: #f1c1bc; color: #a83030; }
+  .ex-feedback.accent { background: #fff6db; border-color: #f1d78d; color: #785200; }
+  .ex-feedback.sample { background: #eff8fc; border-color: #c8e3ee; color: #285d72; }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #65bde1; outline-offset: 3px; }
+  @media (max-width: 420px) {
+    .nav-btn { font-size: .55rem; }
+    .nav-btn .nav-icon { font-size: 1.15rem; }
+    .ex-card, .drill-launch { padding: 20px 16px; }
+  }
+</style>
+<script src="data/lesson_01.js"></script>
+<script src="data/lesson_02.js"></script>
+<script src="data/lesson_03.js"></script>
+<script src="data/lesson_04.js"></script>
+<script src="data/lesson_05.js"></script>
+<script src="data/lesson_06.js"></script>
+<script src="data/lesson_07.js"></script>
+<script src="data/lesson_08.js"></script>
+<script src="data/lesson_09.js"></script>
+<script src="data/lesson_10.js"></script>
+<script src="data/lesson_11.js"></script>
+<script src="data/lesson_12.js"></script>
+<script src="data/lesson_13.js"></script>
+<script src="data/lesson_14.js"></script>
+<script src="data/pronunciation.js"></script>
+<script src="data/grammar_index.js"></script>
+<script src="data/glossary.js"></script>
+</head>
+<body>
+
+<!-- XP Toast -->
+<div class="xp-toast" id="xpToast">+10 XP</div>
+
+<!-- Header -->
+<header>
+  <div class="logo" onclick="navigate('lessons')">Tiếng <span>Việt</span></div>
+  <div class="header-stats">
+    <div class="stat-pill xp"><span class="stat-icon">⚡</span><span id="xpDisplay">0</span> XP</div>
+    <div class="stat-pill streak"><span class="stat-icon">🔥</span><span id="streakDisplay">0</span></div>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+
+  <!-- LESSONS SCREEN -->
+  <div class="screen active" id="screen-lessons">
+    <div class="screen-inner">
+
+      <!-- Lesson list view -->
+      <div id="lessonListView">
+        <div class="section-title">Lessons</div>
+        <div class="section-sub">Your Vietnamese journey starts here.</div>
+        <div class="lesson-grid" id="lessonGrid"></div>
+      </div>
+
+      <!-- Lesson viewer -->
+      <div class="lesson-viewer" id="lessonViewer">
+        <button class="back-btn" onclick="showLessonList()">← Back to Lessons</button>
+        <div class="section-title" id="lessonViewerTitle"></div>
+        <div class="section-sub" id="lessonViewerSub"></div>
+
+        <div class="sec-progress-bar">
+          <span id="secStepLabel" class="sec-step-label">1 / 1</span>
+          <div id="secDots" class="sec-dots"></div>
+        </div>
+
+        <div id="secContent"></div>
+
+        <div class="sec-controls">
+          <button id="secPrevBtn" class="sec-btn prev" onclick="prevSection()">← Back</button>
+          <button id="secNextBtn" class="sec-btn next" onclick="nextSection()">Next →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FLASHCARDS SCREEN -->
+  <div class="screen" id="screen-flashcards">
+    <div class="screen-inner">
+      <div class="section-title">Flashcards</div>
+      <div class="section-sub">Tap a card to flip it.</div>
+
+      <div id="fcMain">
+        <div class="flashcard-progress-wrap">
+          <div class="flashcard-progress-bar"><div class="flashcard-progress-fill" id="fcProgressFill" style="width:0%"></div></div>
+          <div class="flashcard-count" id="fcCount">0 / 0</div>
+        </div>
+
+        <p class="fc-flip-hint">👆 Tap card to reveal meaning</p>
+
+        <div class="flashcard-scene" onclick="flipCard()">
+          <div class="flashcard-inner" id="fcInner">
+            <div class="flashcard-face flashcard-front" id="fcFront">
+              <div class="fc-hint">Vietnamese</div>
+              <div class="fc-viet" id="fcWord">—</div>
+              <div class="fc-lesson-tag" id="fcLessonTag">Lesson 1</div>
+            </div>
+            <div class="flashcard-face flashcard-back" id="fcBack">
+              <div class="fc-hint">English</div>
+              <div class="fc-eng" id="fcEng">—</div>
+              <div class="fc-example" id="fcExample">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-actions">
+          <button class="fc-action learning" onclick="fcAnswer(false)">😅 Still Learning</button>
+          <button class="fc-action know" onclick="fcAnswer(true)">✓ Know It!</button>
+        </div>
+      </div>
+
+      <div class="fc-done-screen" id="fcDone">
+        <div class="fc-done-emoji">🎉</div>
+        <div class="fc-done-title">Round Complete!</div>
+        <div class="fc-done-sub" id="fcDoneSub">You mastered X cards.</div>
+        <button class="fc-restart-btn" onclick="initFlashcards()">Review Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISES SCREEN -->
+  <div class="screen" id="screen-exercises">
+    <div class="screen-inner">
+      <div class="section-title">Exercises</div>
+      <div class="section-sub">Test what you've learned.</div>
+
+      <div id="exMain">
+        <div class="ex-progress-wrap">
+          <div class="ex-progress-bar"><div class="ex-progress-fill" id="exProgressFill" style="width:0%"></div></div>
+          <div class="ex-count" id="exCount">0 / 0</div>
+          <div class="ex-hearts" id="exHearts"></div>
+        </div>
+
+        <div class="ex-card" id="exCard"></div>
+        <div class="ex-feedback" id="exFeedback"></div>
+        <button class="ex-next-btn" id="exNextBtn" onclick="nextExercise()">Continue →</button>
+      </div>
+
+      <div class="ex-complete" id="exComplete">
+        <div class="ex-complete-icon">🏆</div>
+        <div class="ex-complete-title">Lesson Complete!</div>
+        <div class="ex-complete-sub">You finished all exercises.</div>
+        <div class="xp-earned" id="exXpEarned">+0 XP earned</div>
+        <button class="ex-again-btn" onclick="initExercises(currentExLessonId)">Try Again</button>
+        <button id="exContinueBtn" class="start-ex-btn" style="display:none;margin-top:0;width:auto;padding:14px 28px;" onclick="continueLessonAfterDrill()">Continue Lesson →</button>
+        <button class="start-ex-btn" style="margin-top:0;width:auto;padding:14px 28px;" onclick="navigate('vocabulary')">View Vocabulary →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOCABULARY SCREEN -->
+  <div class="screen" id="screen-vocabulary">
+    <div class="screen-inner">
+      <div class="section-title">Vocabulary</div>
+      <div class="section-sub" id="vocabSub">All words you've encountered.</div>
+
+      <div class="vocab-controls">
+        <input type="text" class="vocab-search" placeholder="Search words…" id="vocabSearch" oninput="renderVocabGrid()">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+          <button class="filter-pill" data-filter="mastered" onclick="setFilter(this,'mastered')">✓ Mastered</button>
+          <button class="filter-pill" data-filter="learning" onclick="setFilter(this,'learning')">⟳ Learning</button>
+        </div>
+      </div>
+
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </div>
+  </div>
+
+  <!-- REFERENCE SCREEN -->
+  <div class="screen" id="screen-reference">
+    <div class="screen-inner">
+      <div class="section-title">Reference</div>
+      <div class="section-sub">Pronunciation, grammar, and glossary.</div>
+
+      <!-- Sub-tabs -->
+      <div class="ref-tabs">
+        <button class="ref-tab active" data-ref="pronunciation" onclick="switchRefTab('pronunciation')">Pronunciation</button>
+        <button class="ref-tab" data-ref="grammar-book" onclick="switchRefTab('grammar-book')">Grammar Book</button>
+        <button class="ref-tab" data-ref="grammar" onclick="switchRefTab('grammar')">Grammar Index</button>
+        <button class="ref-tab" data-ref="glossary" onclick="switchRefTab('glossary')">Glossary</button>
+      </div>
+
+      <!-- Sub-panels -->
+      <div class="ref-panel active" id="ref-pronunciation"></div>
+      <div class="ref-panel" id="ref-grammar-book"></div>
+      <div class="ref-panel" id="ref-grammar"></div>
+      <div class="ref-panel" id="ref-glossary"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav>
+  <button class="nav-btn active" data-screen="lessons" onclick="navigate('lessons')">
+    <span class="nav-icon">📖</span>Lessons
+  </button>
+  <button class="nav-btn" data-screen="flashcards" onclick="navigate('flashcards')">
+    <span class="nav-icon">🃏</span>Cards
+  </button>
+  <button class="nav-btn" data-screen="exercises" onclick="navigate('exercises')">
+    <span class="nav-icon">✏️</span>Drills
+  </button>
+  <button class="nav-btn" data-screen="vocabulary" onclick="navigate('vocabulary')">
+    <span class="nav-icon">📚</span>Vocab
+  </button>
+  <button class="nav-btn" data-screen="reference" onclick="navigate('reference')">
+    <span class="nav-icon">🔖</span>Reference
+  </button>
+  <a class="nav-btn" href="drill.html" style="text-decoration:none">
+    <span class="nav-icon">🎯</span>Word Drill
+  </a>
+</nav>
+
+<!-- Vocab Modal -->
+<div class="modal-overlay" id="vocabModal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <button class="modal-close" onclick="closeVocabModal()">✕</button>
+    <div class="modal-word" id="modalWord"></div>
+    <div class="modal-eng" id="modalEng"></div>
+    <div class="modal-section-title">Example Sentences</div>
+    <div class="modal-examples" id="modalExamples"></div>
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ══════════════════════════════════════
+//  DATA (assembled from data/ files)
+// ══════════════════════════════════════
+
+const LESSONS = [LESSON_1,LESSON_2,LESSON_3,LESSON_4,LESSON_5,LESSON_6,LESSON_7,
+                 LESSON_8,LESSON_9,LESSON_10,LESSON_11,LESSON_12,LESSON_13,LESSON_14];
+
+const VOCAB = [
+  ...VOCAB_1,...VOCAB_2,...VOCAB_3,...VOCAB_4,...VOCAB_5,...VOCAB_6,...VOCAB_7,
+  ...VOCAB_8,...VOCAB_9,...VOCAB_10,...VOCAB_11,...VOCAB_12,...VOCAB_13,...VOCAB_14
+];
+
+const RAW_LESSON_EXERCISES = {
+  1:EXERCISES_L1,2:EXERCISES_L2,3:EXERCISES_L3,4:EXERCISES_L4,5:EXERCISES_L5,
+  6:EXERCISES_L6,7:EXERCISES_L7,8:EXERCISES_L8,9:EXERCISES_L9,10:EXERCISES_L10,
+  11:EXERCISES_L11,12:EXERCISES_L12,13:EXERCISES_L13,14:EXERCISES_L14,
+};
+
+
+
+function normalizeMatchPairs(pairs = []) {
+  return pairs.map(pair => ({
+    viet: pair.viet ?? pair.left ?? '',
+    eng: pair.eng ?? pair.right ?? '',
+  }));
+}
+
+function buildFillOptions(ex, lessonId, answerPool) {
+  if (Array.isArray(ex.options) && ex.options.length) return [...ex.options];
+  const correct = ex.blank ?? ex.answer ?? '';
+  const distractors = answerPool.filter(item => item && item !== correct);
+  return shuffle([correct, ...distractors]).slice(0, 4);
+}
+
+function normalizeExercise(ex, lessonId, answerPool) {
+  if (ex.type === 'mc') {
+    return {
+      ...ex,
+      lessonId,
+      correct: ex.correct ?? ex.answer,
+      options: ex.options ?? ex.choices ?? [],
+    };
+  }
+
+  if (ex.type === 'tf') {
+    return {
+      ...ex,
+      lessonId,
+      correct: ex.correct ?? ex.answer,
+      viet: ex.viet ?? ex.statement ?? '',
+      eng: ex.eng ?? ex.explanation ?? 'Decide whether this statement is true.',
+    };
+  }
+
+  if (ex.type === 'fill') {
+    const blank = ex.blank ?? ex.answer ?? '';
+    return {
+      ...ex,
+      lessonId,
+      blank,
+      sentence: ex.sentence ?? ex.prompt ?? '',
+      options: buildFillOptions(ex, lessonId, answerPool),
+      eng: ex.eng ?? ex.hint ?? 'Choose the correct completion.',
+      engBlank: ex.engBlank ?? blank,
+    };
+  }
+
+  if (ex.type === 'match') {
+    return {
+      ...ex,
+      lessonId,
+      pairs: normalizeMatchPairs(ex.pairs),
+      instruction: ex.instruction ?? ex.instructions ?? ex.prompt ?? 'Match each Vietnamese item to its English meaning.',
+    };
+  }
+
+  return { ...ex, lessonId };
+}
+
+function withDistributedSections(exercises, lessonId) {
+  if (lessonId === 1) return exercises;
+  const lesson = LESSONS.find(item => item && item.id === lessonId);
+  const grammarCount = lesson?.grammar?.length || 0;
+  if (!grammarCount) return exercises;
+
+  const needsSections = exercises.some(ex => ex.section === undefined);
+  if (!needsSections) return exercises;
+
+  return exercises.map((ex, index) => {
+    if (ex.section !== undefined) return ex;
+    const section = Math.min(
+      grammarCount,
+      Math.floor((index * grammarCount) / exercises.length) + 1
+    );
+    return { ...ex, section };
+  });
+}
+
+function withDistributedGroups(exercises, lessonId) {
+  const lesson = LESSONS.find(item => item && item.id === lessonId);
+  const groups = lesson?.drillGroups || [];
+  if (!groups.length) return exercises;
+
+  const needsGroups = exercises.some(ex => ex.group === undefined);
+  if (!needsGroups) return exercises;
+
+  return exercises.map((ex, index) => {
+    if (ex.group !== undefined) return ex;
+    const groupIdx = Math.min(
+      groups.length - 1,
+      Math.floor((index * groups.length) / exercises.length)
+    );
+    return { ...ex, group: groups[groupIdx].key };
+  });
+}
+
+const LESSON_EXERCISES = Object.fromEntries(
+  Object.entries(RAW_LESSON_EXERCISES).map(([lessonId, rawExercises]) => {
+    const numericLessonId = Number(lessonId);
+    const answerPool = rawExercises
+      .filter(ex => ex.type === 'fill')
+      .map(ex => ex.blank ?? ex.answer)
+      .filter(Boolean);
+    const normalized = rawExercises.map(ex => normalizeExercise(ex, numericLessonId, answerPool));
+    const sectioned = withDistributedSections(normalized, numericLessonId);
+    return [numericLessonId, withDistributedGroups(sectioned, numericLessonId)];
+  })
+);
+
+const ALL_EXERCISES = Object.values(LESSON_EXERCISES).flat();
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let state = {
+  xp: 0,
+  streak: 0,
+  lastDate: null,
+  vocabMastery: {}, // id -> 'mastered' | 'learning' | 'new'
+};
+
+function loadState() {
+  const saved = localStorage.getItem('viet_state');
+  if (saved) state = { ...state, ...JSON.parse(saved) };
+}
+function saveState() {
+  localStorage.setItem('viet_state', JSON.stringify(state));
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  saveState();
+  updateHeader();
+  showXPToast(amount);
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.lastDate === yesterday) {
+      state.streak++;
+    } else if (!state.lastDate) {
+      state.streak = 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastDate = today;
+    saveState();
+  }
+}
+
+function updateHeader() {
+  document.getElementById('xpDisplay').textContent = state.xp;
+  document.getElementById('streakDisplay').textContent = state.streak;
+}
+
+let xpToastTimer = null;
+function showXPToast(amount) {
+  const el = document.getElementById('xpToast');
+  el.textContent = `+${amount} XP`;
+  el.classList.add('show');
+  clearTimeout(xpToastTimer);
+  xpToastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════
+let currentScreen = 'lessons';
+
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`screen-${screen}`).classList.add('active');
+  document.querySelector(`.nav-btn[data-screen="${screen}"]`).classList.add('active');
+  currentScreen = screen;
+
+  if (screen === 'flashcards') initFlashcards();
+  if (screen === 'exercises') initExercises();
+  if (screen === 'vocabulary') renderVocabGrid();
+  if (screen === 'lessons') showLessonList();
+  if (screen === 'reference') renderRefPanel(currentRefTab);
+}
+
+// ══════════════════════════════════════
+//  LESSONS
+// ══════════════════════════════════════
+let translationsVisible = true;
+
+function renderLessonGrid() {
+  const grid = document.getElementById('lessonGrid');
+  grid.innerHTML = LESSONS.map(l => {
+    const progress = l.locked ? 0 : getLessonProgress(l.id);
+    return `
+    <div class="lesson-card ${l.locked ? 'locked' : 'unlocked'}" onclick="${l.locked ? '' : `openLesson(${l.id})`}">
+      <div class="lesson-card-header">
+        <div class="lesson-num">${l.locked ? '🔒' : l.id}</div>
+        <div class="lesson-info">
+          <div class="lesson-name">${l.title}</div>
+          <div class="lesson-meta">${l.subtitle}</div>
+        </div>
+        ${l.locked ? '<span class="lock-icon">🔒</span>' : ''}
+      </div>
+      ${!l.locked ? `
+      <div class="lesson-progress-bar">
+        <div class="lesson-progress-fill" style="width:${progress}%"></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function getLessonProgress(lessonId) {
+  const words = VOCAB.filter(v => v.lesson === lessonId);
+  if (!words.length) return 0;
+  const mastered = words.filter(v => state.vocabMastery[v.id] === 'mastered').length;
+  return Math.round((mastered / words.length) * 100);
+}
+
+function showLessonList() {
+  document.getElementById('lessonListView').style.display = 'block';
+  document.getElementById('lessonViewer').classList.remove('active');
+  renderLessonGrid();
+}
+
+// ── SECTION STATE ──────────────────────────────────────────────────────────
+let currentOpenLessonId = null;
+let sectionList = [];
+let currentSectionIdx = 0;
+let returnToLesson = null; // { lessonId, sectionIdx } — set when launching inline drill
+
+function openLesson(id, startIdx = 0) {
+  currentOpenLessonId = id;
+  const lesson = LESSONS.find(l => l.id === id);
+  document.getElementById('lessonListView').style.display = 'none';
+  const viewer = document.getElementById('lessonViewer');
+  viewer.classList.add('active');
+  document.getElementById('lessonViewerTitle').textContent = `Lesson ${lesson.id}: ${lesson.title}`;
+  document.getElementById('lessonViewerSub').textContent = lesson.subtitle;
+  sectionList = buildSections(lesson);
+  currentSectionIdx = startIdx;
+  renderSection(currentSectionIdx);
+}
+
+// ── BUILD SECTION LIST ──────────────────────────────────────────────────────
+function buildSections(lesson) {
+  const sections = [];
+  const pool = LESSON_EXERCISES[lesson.id] || [];
+  const vocabWords = VOCAB.filter(v => v.lesson === lesson.id);
+  const maxDrillSize = 4;
+
+  // Lesson 1 moves from each dialogue or explanation into a short book-based set.
+  if (lesson.id === 1) {
+    return [
+      { type: 'vocab' },
+      { type: 'dialogue', idx: 0 },
+      { type: 'usage', idx: 0 },
+      { type: 'lesson-practice', key: 'greetings' },
+      { type: 'dialogue', idx: 2 },
+      { type: 'grammar', idx: 0 },
+      { type: 'lesson-practice', key: 'questions' },
+      { type: 'grammar', idx: 1 },
+      { type: 'grammar', idx: 2 },
+      { type: 'lesson-practice', key: 'identification' },
+      { type: 'dialogue', idx: 1 },
+      { type: 'grammar', idx: 3 },
+      { type: 'lesson-practice', key: 'demonstratives' },
+      { type: 'grammar', idx: 4 },
+      { type: 'lesson-practice', key: 'who' },
+      { type: 'grammar', idx: 5 },
+      { type: 'lesson-practice', key: 'adjectives' },
+      { type: 'culture' },
+      { type: 'book-review' },
+      { type: 'practice' },
+    ];
+  }
+
+  if (lesson.id === 2) return LESSON_2_FLOW.map(section => ({ ...section }));
+  if (lesson.id === 3) return LESSON_3_FLOW.map(section => ({ ...section }));
+  if (lesson.id === 4) return LESSON_4_FLOW.map(section => ({ ...section }));
+  if (lesson.id === 5) return LESSON_5_FLOW.map(section => ({ ...section }));
+
+  // Vocabulary comes first: list then practice
+  sections.push({ type: 'vocab' });
+  if (vocabWords.length >= 4) sections.push({ type: 'vocab-drill', wordCount: vocabWords.length });
+
+  lesson.dialogues.forEach((d, i) => sections.push({ type: 'dialogue', idx: i }));
+
+  lesson.grammar.forEach((g, i) => {
+    const grammarNum = g.num ?? i + 1;
+    sections.push({ type: 'grammar', idx: i });
+    // Immediately follow each grammar rule with its section-tagged drills
+    if (!lesson.drillGroups?.length) {
+      const drills = pool.filter(ex => ex.section === grammarNum);
+      if (drills.length > 0) {
+        for (let start = 0; start < drills.length; start += maxDrillSize) {
+          const count = Math.min(maxDrillSize, drills.length - start);
+          sections.push({
+            type: 'drill',
+            grammarNum,
+            count,
+            start,
+            page: Math.floor(start / maxDrillSize) + 1,
+            pages: Math.ceil(drills.length / maxDrillSize),
+          });
+        }
+      }
+    }
+  });
+
+  if (lesson.usage) {
+    lesson.usage.forEach((u, i) => sections.push({ type: 'usage', idx: i }));
+  }
+
+  if (lesson.drillGroups?.length) {
+    lesson.drillGroups.forEach(group => {
+      const drills = pool.filter(ex => ex.group === group.key);
+      if (!drills.length) return;
+      sections.push({
+        type: 'drill-group',
+        key: group.key,
+        title: group.title,
+        subtitle: group.subtitle,
+        count: drills.length,
+      });
+    });
+  }
+
+  if (lesson.culture) sections.push({ type: 'culture' });
+  sections.push({ type: 'practice' });
+  return sections;
+}
+
+// ── SECTION NAVIGATION ──────────────────────────────────────────────────────
+function prevSection() {
+  if (currentSectionIdx > 0) {
+    currentSectionIdx--;
+    renderSection(currentSectionIdx);
+    document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function nextSection() {
+  if (currentSectionIdx < sectionList.length - 1) {
+    currentSectionIdx++;
+    renderSection(currentSectionIdx);
+    document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showLessonList();
+  }
+}
+
+// ── RENDER SECTION ──────────────────────────────────────────────────────────
+function renderSection(idx) {
+  const lesson = LESSONS.find(l => l.id === currentOpenLessonId);
+  const sec = sectionList[idx];
+  const content = document.getElementById('secContent');
+  content.innerHTML = '';
+
+  // Progress
+  document.getElementById('secStepLabel').textContent = `${idx + 1} / ${sectionList.length}`;
+  const dots = document.getElementById('secDots');
+  dots.innerHTML = sectionList.map((s, i) =>
+    `<div class="sec-dot ${i < idx ? 'past' : i === idx ? 'current' : ''}"></div>`
+  ).join('');
+
+  // Buttons
+  const prevBtn = document.getElementById('secPrevBtn');
+  const nextBtn = document.getElementById('secNextBtn');
+  prevBtn.disabled = (idx === 0);
+  const isLast = idx === sectionList.length - 1;
+  nextBtn.textContent = isLast ? '← Lessons' : 'Next →';
+  nextBtn.className = `sec-btn next${isLast ? ' is-last' : ''}`;
+
+  if (sec.type === 'dialogue')    renderSecDialogue(sec, lesson, content);
+  else if (sec.type === 'vocab')       renderSecVocab(lesson, content);
+  else if (sec.type === 'vocab-drill') renderSecVocabDrill(sec, lesson, content);
+  else if (sec.type === 'grammar')     renderSecGrammar(sec, lesson, content);
+  else if (sec.type === 'usage')       renderSecUsage(sec, lesson, content);
+  else if (sec.type === 'drill')       renderSecDrill(sec, lesson, content);
+  else if (sec.type === 'drill-group') renderSecDrillGroup(sec, lesson, content);
+  else if (sec.type === 'source-drill') renderSourceDrill(sec, content);
+  else if (sec.type === 'lesson-practice') renderLessonPractice(sec, lesson, content);
+  else if (sec.type === 'book-review') renderBookReview(lesson, content);
+  else if (sec.type === 'culture')     renderSecCulture(lesson, content);
+  else if (sec.type === 'practice')    renderSecPractice(lesson, content);
+}
+
+// ── SECTION RENDERERS ───────────────────────────────────────────────────────
+function renderSecDialogue(sec, lesson, el) {
+  const d = lesson.dialogues[sec.idx];
+  const wrapId = `dlWrap_${sec.idx}`;
+  el.innerHTML = `
+    <span class="sec-type-chip dialogue">Dialogue ${d.id}</span>
+    <button class="toggle-trans-btn" onclick="toggleSecTranslations(this, '${wrapId}')">Hide Translations</button>
+    <div id="${wrapId}" class="dialogue-lines">
+      ${d.lines.map(line => `
+        <div class="dialogue-line">
+          <div class="speaker-badge speaker-${line.speaker}">${line.speaker}</div>
+          <div class="line-content">
+            <div class="line-viet">${line.viet}</div>
+            <div class="line-eng">${line.eng}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function toggleSecTranslations(btn, wrapId) {
+  const wrap = document.getElementById(wrapId);
+  const nowHidden = wrap.classList.toggle('translations-hidden');
+  btn.textContent = nowHidden ? 'Show Translations' : 'Hide Translations';
+}
+
+function renderSecVocab(lesson, el) {
+  const words = VOCAB.filter(v => v.lesson === lesson.id);
+  el.innerHTML = `
+    <span class="sec-type-chip vocab">Vocabulary</span>
+    <div class="sec-vocab-grid">
+      ${words.map(w => `
+        <div class="sec-vocab-row">
+          <div class="sec-vocab-viet">${w.word}</div>
+          <div class="sec-vocab-eng">${w.eng}</div>
+        </div>
+        ${w.examples && w.examples[0] ? `
+          <div class="sec-vocab-ex">${w.examples[0].viet} — ${w.examples[0].eng}</div>` : ''}
+      `).join('')}
+    </div>`;
+}
+
+function renderSecVocabDrill(sec, lesson, el) {
+  el.innerHTML = `
+    <span class="sec-type-chip vocab">Vocabulary Practice</span>
+    <div class="drill-launch">
+      <div class="drill-launch-title">Vocabulary Drill</div>
+      <div class="drill-launch-sub">${sec.wordCount} words — matching and recognition exercises</div>
+      <button class="drill-start-btn" style="background:var(--gold);color:var(--navy);" onclick="startVocabDrill(${lesson.id})">Practice Vocabulary →</button>
+    </div>`;
+}
+
+function renderSecGrammar(sec, lesson, el) {
+  const g = lesson.grammar[sec.idx];
+  el.innerHTML = `
+    <span class="sec-type-chip grammar">Grammar · Note ${g.num !== undefined ? g.num : sec.idx + 1}</span>
+    <div class="grammar-point">
+      <div class="grammar-title">${g.title}</div>
+      ${g.frame ? `<div class="grammar-frame">${g.frame}</div>` : ''}
+      <div class="grammar-body">${g.body || g.explanation || ''}</div>
+      ${g.examples ? g.examples.map(ex =>
+        `<div class="grammar-example"><strong>${ex.viet}</strong> — ${ex.eng}</div>`
+      ).join('') : ''}
+    </div>`;
+}
+
+function renderSecUsage(sec, lesson, el) {
+  const u = lesson.usage[sec.idx];
+  el.innerHTML = `
+    <span class="sec-type-chip usage">Usage · Note ${u.num !== undefined ? u.num : sec.idx + 1}</span>
+    <div class="grammar-point">
+      <div class="grammar-title">${u.title}</div>
+      ${u.frame ? `<div class="grammar-frame">${u.frame}</div>` : ''}
+      <div class="grammar-body">${u.body || ''}</div>
+      ${u.examples ? u.examples.map(ex =>
+        `<div class="grammar-example"><strong>${ex.viet}</strong> — ${ex.eng}</div>`
+      ).join('') : ''}
+    </div>`;
+}
+
+function renderSecDrill(sec, lesson, el) {
+  const g = lesson.grammar.find((item, idx) => (item.num ?? idx + 1) === sec.grammarNum);
+  const pageLabel = sec.pages > 1 ? ` · Set ${sec.page} of ${sec.pages}` : '';
+  el.innerHTML = `
+    <span class="sec-type-chip drill">Drills · Grammar ${sec.grammarNum}</span>
+    <div class="drill-launch">
+      <div class="drill-launch-title">${g ? g.title : 'Drills'}${pageLabel}</div>
+      <div class="drill-launch-sub">${sec.count} exercise${sec.count !== 1 ? 's' : ''} — practice what you just learned</div>
+      <button class="drill-start-btn" onclick="startInlineDrill(${lesson.id}, ${sec.grammarNum}, ${sec.start || 0}, ${sec.count})">Start Drill →</button>
+    </div>`;
+}
+
+const L1_DRILL_INSTRUCTIONS = {
+  A: ['Make questions', 'Turn each sentence into a question using có … không? or có phải là … không?.', 'Hà đọc báo. → Hà có đọc báo không?'],
+  B: ['Make negative sentences', 'Change the sentences from Drill A into negative sentences.', 'Hà đọc báo. → Hà không đọc báo.'],
+  C: ['Answer yes and no', 'Give both an affirmative and a negative answer to each question.', 'Câu hỏi có khó không? → Vâng, câu hỏi khó. / Không, câu hỏi không khó.'],
+  D: ['Who is this?', 'Answer each question using the word in parentheses.', 'Hải là ai? (kỹ sư) → Hải là kỹ sư.'],
+  E: ['Who does it?', 'Answer each question using the word in parentheses.', 'Ai có từ điển? (cô Hà) → Cô Hà có từ điển.'],
+  F: ['Whom does Nga ask?', 'Answer using each person shown in parentheses.', 'Nga hỏi ai? (bố) → Nga hỏi bố.'],
+  G: ['Change the verb', 'Answer using each new verb and the person in parentheses.', 'Nga chào ai? (bố) → Nga chào bố.'],
+  H: ['Whom?', 'Answer each question using the person in parentheses.', 'Thày giáo hỏi ai? (Thuỷ) → Thày giáo hỏi Thuỷ.'],
+  I: ['Names', 'Answer each question using the name in parentheses.', 'Anh tên là gì? (Thắng) → Tôi tên là Thắng.'],
+  J: ['Ask their name', 'Complete the sentence by asking the person in parentheses their name.', 'Tôi tên là Thắng. (anh) → Tôi tên là Thắng. Còn anh tên là gì?'],
+  K: ['Ask how they are', 'Respond and ask the person in parentheses how they are.', 'Anh có khoẻ không? (cô) → Cám ơn cô, tôi khoẻ. Còn cô thế nào?']
+};
+// References are zero-based indexes into the original book drills.
+const L1_PRACTICE_SETS = {
+  greetings: { title: 'Greetings and names', description: 'Answer, ask a name, and respond to a greeting.', items: [['I', 0], ['I', 1], ['J', 0], ['J', 1], ['K', 0], ['K', 1]] },
+  questions: { title: 'Questions and negatives', description: 'Use có … không? with actions, possession, and qualities.', items: [['A', 0], ['A', 8], ['A', 7], ['B', 0], ['B', 8], ['C', 0], ['C', 3]] },
+  identification: { title: 'Identifying people and things', description: 'Use là, có phải là … không?, and không phải là.', items: [['A', 21], ['A', 24], ['B', 21], ['B', 24], ['C', 12], ['C', 14]] },
+  demonstratives: { title: 'This, that, and over there', description: 'Practice the book’s sentences with đây, đấy, đó, and kia.', items: [['A', 20], ['A', 22], ['A', 26], ['A', 40], ['C', 15], ['C', 20]] },
+  who: { title: 'Ask and answer with ai', description: 'Practice ai as an identification, subject, and object.', items: [['D', 0], ['D', 1], ['E', 0], ['E', 1], ['F', 0], ['G', 16], ['H', 0], ['H', 9]] },
+  adjectives: { title: 'Adjectives in context', description: 'Practice qualities and adjectives following nouns.', items: [['A', 7], ['A', 18], ['A', 20], ['A', 32], ['B', 19], ['C', 7]] }
+};
+function sourceLessonData(lessonId) {
+  if (lessonId === 1) return { drills: L1_DRILLS, instructions: L1_DRILL_INSTRUCTIONS, sets: L1_PRACTICE_SETS };
+  if (lessonId === 2) return { drills: LESSON_2_SOURCE_DRILLS, instructions: LESSON_2_DRILL_INSTRUCTIONS, sets: LESSON_2_PRACTICE_SETS };
+  if (lessonId === 3) return { drills: LESSON_3_SOURCE_DRILLS, instructions: LESSON_3_DRILL_INSTRUCTIONS, sets: LESSON_3_PRACTICE_SETS };
+  if (lessonId === 4) return { drills: LESSON_4_SOURCE_DRILLS, instructions: LESSON_4_DRILL_INSTRUCTIONS, sets: LESSON_4_PRACTICE_SETS };
+  if (lessonId === 5) return { drills: LESSON_5_SOURCE_DRILLS, instructions: LESSON_5_DRILL_INSTRUCTIONS, sets: LESSON_5_PRACTICE_SETS };
+  return null;
+}
+function renderLessonPractice(sec, lesson, el) {
+  const set = sourceLessonData(lesson.id).sets[sec.key];
+  el.innerHTML = `<span class="sec-type-chip drill">Lesson ${lesson.id} · Practice</span>
+    <div class="drill-launch"><div class="drill-launch-title">${set.title}</div>
+    <div class="drill-launch-sub">${set.description}<br><br>${set.items.length} prompts from the book · translations available</div>
+    <button class="drill-start-btn" onclick="startLessonPractice(${lesson.id}, '${sec.key}')">Practice →</button></div>`;
+}
+function startLessonPractice(lessonId, key) {
+  const data = sourceLessonData(lessonId);
+  const items = data.sets[key].items.map(([drill, index]) => data.drills[drill][index]);
+  launchSourceExercises(lessonId, items, { kind: 'practice', key });
+}
+function renderBookReview(lesson, el) {
+  const data = sourceLessonData(lesson.id);
+  el.innerHTML = `<span class="sec-type-chip drill">Lesson ${lesson.id} · Book review</span>
+    <div class="drill-launch"><div class="drill-launch-title">Complete book drills</div>
+    <div class="drill-launch-sub">Choose a drill to practice its prompts in the book’s order. Return here to choose another.</div>
+    <div class="mc-options">${Object.entries(data.instructions).filter(([key]) => data.drills[key]?.length).map(([key, info]) =>
+      `<button class="mc-option" onclick="startSourceDrill(${lesson.id}, '${key}', true)">Drill ${key} · ${info[0]} · ${data.drills[key].length} prompts</button>`
+    ).join('')}</div></div>`;
+}
+
+function renderSourceDrill(sec, el) {
+  const lessonId = currentOpenLessonId;
+  const data = sourceLessonData(lessonId);
+  const [title, instruction, example] = data.instructions[sec.key];
+  el.innerHTML = `<span class="sec-type-chip drill">Lesson ${lessonId} · Book drill ${sec.key}</span>
+    <div class="drill-launch"><div class="drill-launch-title">${title}</div>
+    <div class="drill-launch-sub">${instruction}<br><br>${example}<br><br>${data.drills[sec.key].length} prompts · book order</div>
+    <button class="drill-start-btn" onclick="startSourceDrill(${lessonId}, '${sec.key}')">Start Drill →</button></div>`;
+}
+
+function startSourceDrill(lessonId, key, review = false) {
+  launchSourceExercises(lessonId, [...sourceLessonData(lessonId).drills[key]], { kind: 'book', key, review });
+}
+let sourceExerciseSession = null;
+function launchSourceExercises(lessonId, items, session) {
+  sourceExerciseSession = { ...session, lessonId };
+  returnToLesson = { lessonId, sectionIdx: currentSectionIdx, stay: !!session.review };
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-exercises').classList.add('active');
+  document.querySelector('.nav-btn[data-screen="exercises"]')?.classList.add('active');
+  currentScreen = 'exercises';
+  currentExLessonId = null;
+  exQueue = items.map(item => ({ ...item, lessonId }));
+  exIndex = 0; exScore = 0; exHearts = 3; exSessionXP = 0;
+  document.getElementById('exMain').style.display = 'block';
+  document.getElementById('exComplete').classList.remove('show');
+  renderHearts(); renderExercise();
+}
+
+function renderSecDrillGroup(sec, lesson, el) {
+  el.innerHTML = `
+    <span class="sec-type-chip drill">Drills · ${sec.title}</span>
+    <div class="drill-launch">
+      <div class="drill-launch-title">${sec.title}</div>
+      <div class="drill-launch-sub">${sec.subtitle} ${sec.count} exercise${sec.count !== 1 ? 's' : ''}.</div>
+      <button class="drill-start-btn" onclick="startDrillGroup(${lesson.id}, '${sec.key}')">Start Drill →</button>
+    </div>`;
+}
+
+function renderSecCulture(lesson, el) {
+  el.innerHTML = `
+    <span class="sec-type-chip culture">Culture</span>
+    <div class="cultural-card">
+      <div class="cultural-label">Bạn Cần Biết · You Should Know</div>
+      <div class="cultural-body">${lesson.culture.note}</div>
+    </div>
+    ${lesson.culture.saying ? `
+      <div class="saying-card">
+        <div class="saying-label">Tục Ngữ · Saying</div>
+        <div class="saying-viet">${lesson.culture.saying.viet}</div>
+        <div class="saying-eng">${lesson.culture.saying.eng}</div>
+      </div>` : ''}`;
+}
+
+function renderSecPractice(lesson, el) {
+  const pool = LESSON_EXERCISES[lesson.id] || [];
+  const count = pool.length;
+  el.innerHTML = `
+    <span class="sec-type-chip practice">End of Chapter</span>
+    <div class="practice-launch">
+      <div class="practice-launch-title">Chapter Practice</div>
+      <div class="practice-launch-sub">${count} exercises — vocabulary, grammar, and dialogue review for Lesson ${lesson.id}.</div>
+      <button class="practice-start-btn" onclick="startChapterPractice(${lesson.id})">Start Practice →</button>
+    </div>`;
+}
+
+// ── INLINE DRILL LAUNCH ─────────────────────────────────────────────────────
+function startInlineDrill(lessonId, grammarNum, start = 0, count = null) {
+  returnToLesson = { lessonId, sectionIdx: currentSectionIdx };
+  const pool = LESSON_EXERCISES[lessonId] || [];
+  const drillPool = pool.filter(ex => ex.section === grammarNum);
+  const drillEx = count == null ? drillPool : drillPool.slice(start, start + count);
+  // Switch screen manually to avoid navigate()'s auto-initExercises call
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-exercises').classList.add('active');
+  const nb = document.querySelector('.nav-btn[data-screen="exercises"]');
+  if (nb) nb.classList.add('active');
+  currentScreen = 'exercises';
+  // Init with drill pool only
+  currentExLessonId = null;
+  exQueue = shuffle([...drillEx]);
+  exIndex = 0; exScore = 0; exHearts = 3; exSessionXP = 0;
+  matchSelectedViet = null; matchSelectedEng = null;
+  document.getElementById('exMain').style.display = 'block';
+  document.getElementById('exComplete').classList.remove('show');
+  renderHearts();
+  renderExercise();
+}
+
+function startChapterPractice(lessonId) {
+  returnToLesson = null;
+  // Switch screen manually to avoid navigate()'s auto-initExercises call
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-exercises').classList.add('active');
+  const nb = document.querySelector('.nav-btn[data-screen="exercises"]');
+  if (nb) nb.classList.add('active');
+  currentScreen = 'exercises';
+  initExercises(lessonId);
+}
+
+function startDrillGroup(lessonId, groupKey) {
+  returnToLesson = { lessonId, sectionIdx: currentSectionIdx };
+  const pool = LESSON_EXERCISES[lessonId] || [];
+  const drillEx = pool.filter(ex => ex.group === groupKey);
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-exercises').classList.add('active');
+  const nb = document.querySelector('.nav-btn[data-screen="exercises"]');
+  if (nb) nb.classList.add('active');
+  currentScreen = 'exercises';
+  currentExLessonId = null;
+  exQueue = shuffle([...drillEx]);
+  exIndex = 0; exScore = 0; exHearts = 3; exSessionXP = 0;
+  matchSelectedViet = null; matchSelectedEng = null;
+  document.getElementById('exMain').style.display = 'block';
+  document.getElementById('exComplete').classList.remove('show');
+  renderHearts();
+  renderExercise();
+}
+
+function buildVocabExercises(lessonId) {
+  const words = VOCAB.filter(v => v.lesson === lessonId);
+  if (words.length < 4) return [];
+  const exs = [];
+
+  // Match exercises in groups of up to 6
+  const pool = shuffle([...words]);
+  for (let i = 0; i < pool.length; i += 6) {
+    const group = pool.slice(i, i + 6);
+    if (group.length < 3) break; // skip tiny last group
+    exs.push({
+      type: 'match',
+      q: 'Match each Vietnamese word to its English meaning.',
+      pairs: group.map(w => ({ viet: w.word, eng: w.eng.split(';')[0].trim() }))
+    });
+  }
+
+  // MC "What does X mean?" for every word
+  words.forEach(w => {
+    const distractors = words.filter(d => d.id !== w.id);
+    const wrong = shuffle([...distractors]).slice(0, 3).map(d => d.eng.split(';')[0].trim());
+    const answer = w.eng.split(';')[0].trim();
+    exs.push({
+      type: 'mc',
+      question: `What does "${w.word}" mean?`,
+      questionSub: 'Vocabulary — choose the correct meaning',
+      options: shuffle([answer, ...wrong]),
+      correct: answer
+    });
+  });
+
+  return shuffle(exs);
+}
+
+function startVocabDrill(lessonId) {
+  returnToLesson = { lessonId, sectionIdx: currentSectionIdx };
+  const exs = buildVocabExercises(lessonId);
+  if (!exs.length) return;
+  // Switch screen manually to avoid navigate()'s auto-initExercises call
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-exercises').classList.add('active');
+  const nb = document.querySelector('.nav-btn[data-screen="exercises"]');
+  if (nb) nb.classList.add('active');
+  currentScreen = 'exercises';
+  currentExLessonId = null;
+  exQueue = exs;
+  exIndex = 0; exScore = 0; exHearts = 3; exSessionXP = 0;
+  matchSelectedViet = null; matchSelectedEng = null;
+  document.getElementById('exMain').style.display = 'block';
+  document.getElementById('exComplete').classList.remove('show');
+  renderHearts();
+  renderExercise();
+}
+
+function continueLessonAfterDrill() {
+  if (!returnToLesson) return;
+  const { lessonId, sectionIdx, stay } = returnToLesson;
+  returnToLesson = null;
+  navigate('lessons');
+  openLesson(lessonId, sectionIdx + (stay ? 0 : 1));
+}
+
+// ══════════════════════════════════════
+//  FLASHCARDS
+// ══════════════════════════════════════
+let fcDeck = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcKnownCount = 0;
+
+function initFlashcards() {
+  fcDeck = shuffle([...VOCAB]);
+  fcIndex = 0;
+  fcFlipped = false;
+  fcKnownCount = 0;
+  document.getElementById('fcMain').style.display = 'block';
+  document.getElementById('fcDone').classList.remove('show');
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  if (fcIndex >= fcDeck.length) {
+    document.getElementById('fcMain').style.display = 'none';
+    document.getElementById('fcDone').classList.add('show');
+    document.getElementById('fcDoneSub').textContent = `You marked ${fcKnownCount} of ${fcDeck.length} cards as known!`;
+    return;
+  }
+  const card = fcDeck[fcIndex];
+  const inner = document.getElementById('fcInner');
+  inner.classList.remove('flipped');
+  fcFlipped = false;
+
+  document.getElementById('fcWord').textContent = card.word;
+  document.getElementById('fcLessonTag').textContent = `Lesson ${card.lesson}`;
+  document.getElementById('fcEng').textContent = card.eng;
+
+  const ex = card.examples[0];
+  document.getElementById('fcExample').innerHTML = ex
+    ? `<strong>${ex.viet}</strong><br>${ex.eng}`
+    : '';
+
+  const pct = Math.round((fcIndex / fcDeck.length) * 100);
+  document.getElementById('fcProgressFill').style.width = pct + '%';
+  document.getElementById('fcCount').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fcInner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcAnswer(known) {
+  const card = fcDeck[fcIndex];
+  if (known) {
+    fcKnownCount++;
+    state.vocabMastery[card.id] = 'mastered';
+    addXP(5);
+  } else {
+    state.vocabMastery[card.id] = state.vocabMastery[card.id] === 'mastered' ? 'mastered' : 'learning';
+  }
+  saveState();
+  fcIndex++;
+  renderFlashcard();
+}
+
+// ══════════════════════════════════════
+//  EXERCISES
+// ══════════════════════════════════════
+let exQueue = [];
+let exIndex = 0;
+let exScore = 0;
+let exHearts = 3;
+let exSessionXP = 0;
+let matchSelectedViet = null;
+let matchSelectedEng = null;
+let matchMatched = new Set();
+let matchPairs = [];
+let answerTiles = [];
+
+let currentExLessonId = null;
+function initExercises(lessonId) {
+  if (lessonId !== undefined) currentExLessonId = lessonId;
+  const pool = currentExLessonId ? LESSON_EXERCISES[currentExLessonId] : ALL_EXERCISES;
+  exQueue = shuffle([...(pool || ALL_EXERCISES)]);
+  exIndex = 0;
+  exScore = 0;
+  exHearts = 3;
+  exSessionXP = 0;
+  matchSelectedViet = null;
+  matchSelectedEng = null;
+
+  document.getElementById('exMain').style.display = 'block';
+  document.getElementById('exComplete').classList.remove('show');
+  renderHearts();
+  renderExercise();
+}
+
+function renderHearts() {
+  const el = document.getElementById('exHearts');
+  el.innerHTML = Array.from({length: 3}, (_, i) =>
+    `<span class="heart ${i >= exHearts ? 'lost' : ''}">❤️</span>`
+  ).join('');
+}
+
+function renderExercise() {
+  const pct = Math.round((exIndex / exQueue.length) * 100);
+  document.getElementById('exProgressFill').style.width = pct + '%';
+  document.getElementById('exCount').textContent = `${exIndex + 1} / ${exQueue.length}`;
+
+  const ex = exQueue[exIndex];
+  const card = document.getElementById('exCard');
+  const feedback = document.getElementById('exFeedback');
+  const nextBtn = document.getElementById('exNextBtn');
+  feedback.className = 'ex-feedback';
+  nextBtn.classList.remove('show');
+
+  if (ex.type === 'mc') renderMC(ex, card);
+  else if (ex.type === 'tf') renderTF(ex, card);
+  else if (ex.type === 'fill') renderFill(ex, card);
+  else if (ex.type === 'match') renderMatch(ex, card);
+  else if (ex.type === 'transform') renderTransform(ex, card);
+}
+
+function normalizeTypedAnswer(value) {
+  return value.normalize('NFC').trim().toLocaleLowerCase('vi')
+    .replace(/[?.!,]/gu, '').replace(/\s+/g, ' ').replace(/khoẻ/g, 'khỏe');
+}
+function matchesWithMissingAccents(value, answer) {
+  const actual = Array.from(normalizeTypedAnswer(value));
+  const expected = Array.from(normalizeTypedAnswer(answer));
+  if (actual.length !== expected.length) return false;
+  return actual.every((character, i) => {
+    const target = expected[i];
+    if (character === target) return true;
+    if (character === 'd' && target === 'đ') return true;
+    const actualParts = Array.from(character.normalize('NFD'));
+    const targetParts = Array.from(target.normalize('NFD'));
+    return actualParts[0] === targetParts[0] && actualParts.slice(1).every(mark => targetParts.includes(mark));
+  });
+}
+function evaluateTypedAnswers(values, accepted) {
+  const matches = values.map((value, i) => {
+    const group = accepted[i];
+    const exact = group.find(answer => normalizeTypedAnswer(value) === normalizeTypedAnswer(answer));
+    if (exact !== undefined) return { answer: exact, accentMissing: false };
+    const unaccented = group.find(answer => matchesWithMissingAccents(value, answer));
+    return unaccented === undefined ? null : { answer: unaccented, accentMissing: true };
+  });
+  return { correct: matches.every(Boolean), matches };
+}
+
+function renderTransform(ex, card) {
+  const instruction = ex.instruction || sourceLessonData(ex.lessonId).instructions[ex.drill][1];
+  const fields = ex.fieldLabels || (ex.answers ? ['Affirmative answer', 'Negative answer'] : [ex.selfCheck ? 'Your response (optional)' : 'Your answer']);
+  card.innerHTML = `<div class="ex-type-label">Book drill ${ex.drill}${ex.part ? ' · Part ' + ex.part : ''} · ${ex.number}</div>
+    <div class="ex-question-sub"></div><div class="ex-question"></div>
+    <details class="translation-hint"><summary>Show translation</summary><p></p></details>
+    <form id="transformForm">${fields.map((label, i) => `<label class="transform-label" for="transformAnswer${i}">${label}</label><input id="transformAnswer${i}" class="transform-input" type="text" autocomplete="off" lang="vi" placeholder="Write in Vietnamese" ${ex.selfCheck ? '' : 'required'}>`).join('')}
+    <button class="drill-start-btn" type="submit">${ex.selfCheck ? 'Show sample answer' : 'Check answer'}</button></form>`;
+  card.querySelector('.ex-question-sub').textContent = instruction;
+  card.querySelector('.ex-question').textContent = ex.prompt;
+  card.querySelector('.translation-hint p').textContent = ex.translation;
+  const form = card.querySelector('#transformForm');
+  const inputs = [...form.querySelectorAll('input')];
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const accepted = ex.answers || [[ex.answer, ...(ex.alternatives || [])]];
+    if (ex.selfCheck) {
+      inputs.forEach(input => input.disabled = true);
+      form.querySelector('button').disabled = true;
+      showFeedback(true, 'Sample answer (other answers are possible): ' + accepted.map(group => group[0]).join(' / '));
+      const feedback = document.getElementById('exFeedback');
+      feedback.classList.remove('correct');
+      feedback.classList.add('sample');
+      showNext();
+      return;
+    }
+    const result = evaluateTypedAnswers(inputs.map(input => input.value), accepted);
+    if (result.correct) gainXP(); else loseHeart();
+    inputs.forEach(input => input.disabled = true);
+    form.querySelector('button').disabled = true;
+    if (result.correct) {
+      const answer = result.matches.map(match => match.answer).join(' / ');
+      if (result.matches.some(match => match.accentMissing)) {
+        showFeedback(true, '✓ Correct! Remember the accents: ' + answer);
+        document.getElementById('exFeedback').classList.add('accent');
+      } else {
+        showFeedback(true, '✓ Correct! ' + answer);
+      }
+    } else {
+      showFeedback(false, 'Suggested answer: ' + accepted.map(group => group[0]).join(' / '));
+    }
+    showNext();
+  });
+  inputs[0].focus();
+}
+
+function renderMC(ex, card) {
+  const opts = shuffle([...(ex.options || [])]);
+  card.innerHTML = `
+    <div class="ex-type-label">Multiple Choice</div>
+    <div class="ex-question">${ex.question}</div>
+    <div class="ex-question-sub">${ex.questionSub || 'Choose the best answer.'}</div>
+    <div class="mc-options" id="mcOptions"></div>`;
+  const container = card.querySelector('#mcOptions');
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = o;
+    btn.addEventListener('click', () => checkMC(btn, o, ex.correct));
+    container.appendChild(btn);
+  });
+}
+
+function checkMC(btn, chosen, correct) {
+  const options = btn.parentElement.querySelectorAll('.mc-option');
+  options.forEach(o => {
+    o.disabled = true;
+    if (o.textContent.trim() === correct) o.classList.add('correct');
+  });
+  const isCorrect = chosen === correct;
+  if (!isCorrect) {
+    btn.classList.add('wrong');
+    loseHeart();
+  } else {
+    gainXP();
+  }
+  showFeedback(isCorrect, isCorrect ? `✓ Correct! "${correct}"` : `✗ The answer was "${correct}"`);
+  showNext();
+}
+
+function renderTF(ex, card) {
+  card.innerHTML = `
+    <div class="ex-type-label">True or False?</div>
+    <div class="ex-question-sub">${ex.statement ? 'Is this statement correct?' : 'Is this translation correct?'}</div>
+    <div class="tf-sentence">${ex.viet}</div>
+    <div class="tf-translation">"${ex.eng}"</div>
+    <div class="tf-buttons">
+      <button class="tf-btn true-btn" onclick="checkTF(this, true, ${ex.correct})">👍 True</button>
+      <button class="tf-btn false-btn" onclick="checkTF(this, false, ${ex.correct})">👎 False</button>
+    </div>`;
+}
+
+function checkTF(btn, chosen, correct) {
+  const buttons = btn.parentElement.querySelectorAll('.tf-btn');
+  buttons.forEach(b => b.disabled = true);
+  const isCorrect = chosen === correct;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    gainXP();
+  } else {
+    btn.classList.add('wrong');
+    loseHeart();
+    // highlight correct button
+    buttons.forEach(b => {
+      const isTrue = b.classList.contains('true-btn');
+      if ((correct && isTrue) || (!correct && !isTrue)) b.classList.add('correct');
+    });
+  }
+  showFeedback(isCorrect,
+    isCorrect ? `✓ Correct! The translation is ${correct ? 'accurate' : 'inaccurate'}.`
+              : `✗ Actually this translation is ${correct ? 'correct' : 'incorrect'}.`
+  );
+  showNext();
+}
+
+function renderFill(ex, card) {
+  const opts = shuffle([...ex.options]);
+  const sourceSentence = ex.sentence || '___';
+  const displayed = sourceSentence.includes('___')
+    ? sourceSentence.replace('___', '<span class="fill-blank" id="fillBlank">___</span>')
+    : `${sourceSentence} <span class="fill-blank" id="fillBlank">___</span>`;
+  const meaning = ex.eng && ex.eng.includes('___')
+    ? ex.eng.replace('___', '<em>' + ex.engBlank + '</em>')
+    : ex.eng;
+  card.innerHTML = `
+    <div class="ex-type-label">Fill in the Blank</div>
+    <div class="ex-question-sub">${ex.questionSub || 'Choose the correct completion.'}</div>
+    <div class="fill-sentence">${displayed}</div>
+    <div class="ex-question-sub" style="font-style:italic;color:var(--muted);">${meaning ? `Hint: "${meaning}"` : ''}</div>
+    <div class="mc-options" style="margin-top:16px;" id="fillOptions"></div>`;
+  const container = card.querySelector('#fillOptions');
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = o;
+    btn.addEventListener('click', () => checkFill(btn, o, ex.blank));
+    container.appendChild(btn);
+  });
+}
+
+function checkFill(btn, chosen, correct) {
+  const options = btn.parentElement.querySelectorAll('.mc-option');
+  options.forEach(o => {
+    o.disabled = true;
+    if (o.textContent === correct) o.classList.add('correct');
+  });
+  const isCorrect = chosen === correct;
+  const blank = document.getElementById('fillBlank');
+  if (blank) { blank.textContent = correct; blank.style.color = isCorrect ? 'var(--teal)' : 'var(--coral)'; }
+  if (!isCorrect) { btn.classList.add('wrong'); loseHeart(); } else gainXP();
+  showFeedback(isCorrect,
+    isCorrect ? `✓ Correct! The word is "${correct}".`
+              : `✗ The correct word is "${correct}".`
+  );
+  showNext();
+}
+
+function renderMatch(ex, card) {
+  matchMatched = new Set();
+  matchSelectedViet = null;
+  matchSelectedEng = null;
+  matchPairs = ex.pairs;
+
+  const viets = shuffle(ex.pairs.map(p => p.viet));
+  const engs = shuffle(ex.pairs.map(p => p.eng));
+
+  card.innerHTML = `
+    <div class="ex-type-label">Match Pairs</div>
+    <div class="ex-question-sub">${ex.instruction || 'Tap a Vietnamese word, then its English meaning'}</div>
+    <div class="match-grid" id="matchGrid"></div>`;
+  const grid = card.querySelector('#matchGrid');
+  viets.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'match-item';
+    btn.textContent = v;
+    btn.dataset.viet = v;
+    btn.addEventListener('click', () => selectMatch('viet', btn));
+    grid.appendChild(btn);
+  });
+  engs.forEach(e => {
+    const btn = document.createElement('button');
+    btn.className = 'match-item';
+    btn.textContent = e;
+    btn.dataset.eng = e;
+    btn.addEventListener('click', () => selectMatch('eng', btn));
+    grid.appendChild(btn);
+  });
+}
+
+function selectMatch(side, btn) {
+  if (btn.classList.contains('matched')) return;
+
+  if (side === 'viet') {
+    document.querySelectorAll('.match-item[data-viet]').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    matchSelectedViet = btn;
+  } else {
+    document.querySelectorAll('.match-item[data-eng]').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    matchSelectedEng = btn;
+  }
+
+  if (matchSelectedViet && matchSelectedEng) {
+    const viet = matchSelectedViet.dataset.viet;
+    const eng = matchSelectedEng.dataset.eng;
+    const pair = matchPairs.find(p => p.viet === viet);
+    const isCorrect = pair && pair.eng === eng;
+
+    if (isCorrect) {
+      matchSelectedViet.classList.remove('selected');
+      matchSelectedEng.classList.remove('selected');
+      matchSelectedViet.classList.add('matched');
+      matchSelectedEng.classList.add('matched');
+      matchMatched.add(viet);
+      gainXP(3);
+
+      if (matchMatched.size === matchPairs.length) {
+        showFeedback(true, '✓ All pairs matched! Excellent!');
+        showNext();
+      }
+    } else {
+      matchSelectedViet.classList.add('wrong-match');
+      matchSelectedEng.classList.add('wrong-match');
+      loseHeart();
+      setTimeout(() => {
+        matchSelectedViet.classList.remove('selected','wrong-match');
+        matchSelectedEng.classList.remove('selected','wrong-match');
+        matchSelectedViet = null;
+        matchSelectedEng = null;
+      }, 700);
+      return;
+    }
+    matchSelectedViet = null;
+    matchSelectedEng = null;
+  }
+}
+
+function gainXP(amount = 10) {
+  exScore++;
+  exSessionXP += amount;
+  addXP(amount);
+}
+
+function loseHeart() {
+  exHearts = Math.max(0, exHearts - 1);
+  renderHearts();
+}
+
+function showFeedback(correct, msg) {
+  const fb = document.getElementById('exFeedback');
+  fb.textContent = msg;
+  fb.className = `ex-feedback show ${correct ? 'correct' : 'wrong'}`;
+}
+
+function showNext() {
+  document.getElementById('exNextBtn').classList.add('show');
+}
+
+function nextExercise() {
+  exIndex++;
+  if (exIndex >= exQueue.length) {
+    finishExercises();
+    return;
+  }
+  document.getElementById('exFeedback').className = 'ex-feedback';
+  document.getElementById('exNextBtn').classList.remove('show');
+  renderExercise();
+}
+
+function finishExercises() {
+  updateStreak();
+  document.getElementById('exMain').style.display = 'none';
+  const complete = document.getElementById('exComplete');
+  complete.classList.add('show');
+  document.getElementById('exXpEarned').textContent = `+${exSessionXP} XP earned this session!`;
+  const continueBtn = document.getElementById('exContinueBtn');
+  continueBtn.style.display = returnToLesson ? 'inline-block' : 'none';
+  continueBtn.textContent = returnToLesson?.stay ? 'Back to Book Drills →' : 'Continue Lesson →';
+  document.querySelector('.ex-again-btn').onclick = exQueue[0]?.type === 'transform'
+    ? () => sourceExerciseSession.kind === 'practice' ? startLessonPractice(sourceExerciseSession.lessonId, sourceExerciseSession.key) : startSourceDrill(sourceExerciseSession.lessonId, sourceExerciseSession.key, sourceExerciseSession.review)
+    : () => initExercises(currentExLessonId);
+  launchConfetti();
+}
+
+// ══════════════════════════════════════
+//  VOCABULARY
+// ══════════════════════════════════════
+let vocabFilter = 'all';
+
+function setFilter(btn, filter) {
+  vocabFilter = filter;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVocabGrid();
+}
+
+function renderVocabGrid() {
+  const search = document.getElementById('vocabSearch').value.toLowerCase();
+  let words = VOCAB;
+
+  if (vocabFilter === 'mastered') words = words.filter(v => state.vocabMastery[v.id] === 'mastered');
+  else if (vocabFilter === 'learning') words = words.filter(v => state.vocabMastery[v.id] === 'learning');
+
+  if (search) words = words.filter(v => v.word.toLowerCase().includes(search) || v.eng.toLowerCase().includes(search));
+
+  document.getElementById('vocabSub').textContent = `${words.length} word${words.length !== 1 ? 's' : ''} · Lesson 1: Greetings`;
+
+  const grid = document.getElementById('vocabGrid');
+  grid.innerHTML = words.map(v => {
+    const status = state.vocabMastery[v.id] || 'new';
+    return `
+    <div class="vocab-card ${status}" onclick="openVocabModal('${v.id}')">
+      <div class="vocab-status ${status}"></div>
+      <div class="vocab-lesson-tag">L${v.lesson}</div>
+      <div class="vocab-word">${v.word}</div>
+      <div class="vocab-eng">${v.eng}</div>
+    </div>`;
+  }).join('');
+
+  if (!words.length) {
+    grid.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;grid-column:1/-1;padding:20px 0;">No words found.</div>`;
+  }
+}
+
+function openVocabModal(id) {
+  const v = VOCAB.find(v => v.id === id);
+  if (!v) return;
+  document.getElementById('modalWord').textContent = v.word;
+  document.getElementById('modalEng').textContent = v.eng;
+  document.getElementById('modalExamples').innerHTML = v.examples.map(ex => `
+    <div class="modal-example">
+      <div class="modal-example-viet">${ex.viet}</div>
+      <div class="modal-example-eng">${ex.eng}</div>
+    </div>
+  `).join('');
+  document.getElementById('vocabModal').classList.add('open');
+}
+
+function closeVocabModal() {
+  document.getElementById('vocabModal').classList.remove('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('vocabModal')) closeModal_();
+}
+function closeModal_() { document.getElementById('vocabModal').classList.remove('open'); }
+
+// ══════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#00d4aa','#ffd166','#ff6b6b','#a29bfe','#74b9ff','#fd79a8'];
+  container.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${1.5 + Math.random() * 2}s;
+      animation-delay: ${Math.random() * 0.8}s;
+    `;
+    container.appendChild(p);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+// ══════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══════════════════════════════════════
+//  REFERENCE
+// ══════════════════════════════════════
+let currentRefTab = 'pronunciation';
+
+function switchRefTab(tab) {
+  currentRefTab = tab;
+  document.querySelectorAll('.ref-tab').forEach(b => b.classList.toggle('active', b.dataset.ref === tab));
+  document.querySelectorAll('.ref-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('ref-' + tab).classList.add('active');
+  renderRefPanel(tab);
+}
+
+function renderRefPanel(tab) {
+  if (tab === 'pronunciation') renderPronunciation();
+  else if (tab === 'grammar-book') renderGrammarBook();
+  else if (tab === 'grammar') renderGrammarIndex();
+  else if (tab === 'glossary') renderGlossary();
+}
+
+function renderPronunciation() {
+  const el = document.getElementById('ref-pronunciation');
+  const data = window.PRONUNCIATION_DATA;
+
+  // Handle completely empty / stub data
+  const hasTones    = data && Array.isArray(data.tones)      && data.tones.length;
+  const hasVowels   = data && Array.isArray(data.vowels)     && data.vowels.length;
+  const hasConsonants = data && Array.isArray(data.consonants) && data.consonants.length;
+  const hasDrills   = data && Array.isArray(data.drills)     && data.drills.length;
+
+  if (!hasTones && !hasVowels && !hasConsonants && !hasDrills) {
+    el.innerHTML = `
+      <div class="pron-empty">
+        <div class="pron-empty-icon">🔊</div>
+        <p>Pronunciation guide coming soon.</p>
+        <p style="margin-top:8px;font-size:0.82rem;">Add content to <code style="color:var(--teal)">data/pronunciation.js</code>.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+
+  if (hasTones) {
+    html += `<div class="pron-section-title">Tones — Six Tones of Vietnamese</div>`;
+    html += `<div class="pron-tones-grid">`;
+    data.tones.forEach(t => {
+      const exList = Array.isArray(t.examples) ? t.examples.slice(0, 2).join(', ') : (t.example || '');
+      html += `
+        <div class="pron-tone-card">
+          <div class="pron-tone-name">${esc(t.name || '')}</div>
+          <div class="pron-tone-mark">${esc(t.mark || t.symbol || '—')}</div>
+          ${t.contour ? `<div class="pron-tone-contour">${esc(t.contour)}</div>` : ''}
+          <div class="pron-tone-desc">${esc(t.description || t.desc || '')}</div>
+          ${exList ? `<div class="pron-tone-example">${esc(exList)}</div>` : ''}
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (hasVowels) {
+    html += `<div class="pron-section-title">Vowels</div>`;
+    html += `<table class="pron-table"><thead><tr><th>Symbol</th><th>Pronunciation Hint</th><th>Example</th></tr></thead><tbody>`;
+    data.vowels.forEach(v => {
+      html += `<tr>
+        <td class="pron-sym">${esc(v.symbol || v.viet || '')}</td>
+        <td class="pron-hint">${esc(v.hint || v.description || '')}</td>
+        <td>${esc(v.example || '')}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if (hasConsonants) {
+    html += `<div class="pron-section-title">Consonants &amp; Finals</div>`;
+    html += `<table class="pron-table"><thead><tr><th>Symbol</th><th>Pronunciation Hint</th><th>Example</th></tr></thead><tbody>`;
+    data.consonants.forEach(c => {
+      html += `<tr>
+        <td class="pron-sym">${esc(c.symbol || c.viet || '')}</td>
+        <td class="pron-hint">${esc(c.hint || c.description || '')}</td>
+        <td>${esc(c.example || '')}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if (hasDrills) {
+    html += `<div class="pron-section-title">Practice Drills</div>`;
+    data.drills.forEach(d => {
+      html += `<div class="ref-card">
+        <div class="ref-card-term">${esc(d.title || d.name || 'Drill')}</div>
+        <div class="ref-card-desc">${esc(d.description || d.note || '')}</div>
+        ${Array.isArray(d.words) ? `<div class="ref-card-example">${d.words.map(w => esc(w)).join(' · ')}</div>` : ''}
+      </div>`;
+    });
+  }
+
+  el.innerHTML = html;
+}
+
+function renderGrammarBook() {
+  const el = document.getElementById('ref-grammar-book');
+
+  el.innerHTML = LESSONS.map(lesson => {
+    const grammar = Array.isArray(lesson.grammar) ? lesson.grammar : [];
+    const usage = Array.isArray(lesson.usage) ? lesson.usage : [];
+
+    return `<div class="ref-card">
+      <div class="ref-card-term">Lesson ${lesson.id} · ${esc(lesson.title || '')}</div>
+      <div class="ref-card-meta">
+        <span class="ref-badge">${grammar.length} grammar note${grammar.length === 1 ? '' : 's'}</span>
+        ${usage.length ? `<span class="ref-cat">${usage.length} usage note${usage.length === 1 ? '' : 's'}</span>` : ''}
+      </div>
+      ${grammar.map((g, idx) => `
+        <div class="grammar-point">
+          <div class="grammar-num">Grammar · Note ${esc(String(g.num ?? idx + 1))}</div>
+          <div class="grammar-title">${esc(g.title || '')}</div>
+          ${g.frame ? `<div class="grammar-frame">${esc(g.frame)}</div>` : ''}
+          <div class="grammar-body">${g.body || g.explanation || ''}</div>
+          ${Array.isArray(g.examples) ? g.examples.map(ex => `
+            <div class="grammar-example"><strong>${esc(ex.viet || '')}</strong>${ex.eng ? ` — ${esc(ex.eng)}` : ''}</div>
+          `).join('') : ''}
+        </div>
+      `).join('')}
+      ${usage.map((u, idx) => `
+        <div class="grammar-point">
+          <div class="grammar-num">Usage · Note ${esc(String(u.num ?? idx + 1))}</div>
+          <div class="grammar-title">${esc(u.title || '')}</div>
+          ${u.frame ? `<div class="grammar-frame">${esc(u.frame)}</div>` : ''}
+          <div class="grammar-body">${u.body || ''}</div>
+          ${Array.isArray(u.examples) ? u.examples.map(ex => `
+            <div class="grammar-example"><strong>${esc(ex.viet || '')}</strong>${ex.eng ? ` — ${esc(ex.eng)}` : ''}</div>
+          `).join('') : ''}
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderGrammarIndex() {
+  const el = document.getElementById('ref-grammar');
+  const searchId = 'refGrammarSearch';
+
+  // Build search bar once
+  if (!el.querySelector('.ref-search')) {
+    el.innerHTML = `<input type="text" class="ref-search" id="${searchId}" placeholder="Search grammar…" oninput="renderGrammarIndex()">
+      <div id="refGrammarList"></div>`;
+  }
+
+  const rawSearch = (document.getElementById(searchId) || {}).value || '';
+  const q = rawSearch.toLowerCase();
+  const index = (typeof GRAMMAR_INDEX !== 'undefined' && Array.isArray(GRAMMAR_INDEX))
+    ? GRAMMAR_INDEX
+    : (window.GRAMMAR_INDEX || []);
+  const list = document.getElementById('refGrammarList');
+
+  if (!index.length) {
+    list.innerHTML = `<div class="gloss-empty">Grammar index coming soon.<br><span style="font-size:0.82rem">Add entries to <code style="color:var(--teal)">data/grammar_index.js</code>.</span></div>`;
+    return;
+  }
+
+  let items = index;
+  if (q) {
+    items = index.filter(g =>
+      (g.term || g.title || '').toLowerCase().includes(q) ||
+      (g.description || g.body || '').toLowerCase().includes(q) ||
+      (g.category || '').toLowerCase().includes(q)
+    );
+  }
+
+  if (!items.length) {
+    list.innerHTML = `<div class="gloss-empty">No grammar entries match "<em>${esc(rawSearch)}</em>".</div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(g => {
+    const term = g.term || g.title || '';
+    const lesson = g.lesson !== undefined ? g.lesson : null;
+    const category = g.category || g.type || '';
+    const desc = g.description || g.body || '';
+    const examples = Array.isArray(g.examples) ? g.examples : [];
+
+    return `<div class="ref-card">
+      <div class="ref-card-term">${esc(term)}</div>
+      <div class="ref-card-meta">
+        ${lesson !== null ? `<span class="ref-badge">Lesson ${lesson}</span>` : ''}
+        ${category ? `<span class="ref-cat">${esc(category)}</span>` : ''}
+      </div>
+      ${desc ? `<div class="ref-card-desc">${esc(desc)}</div>` : ''}
+      ${examples.map(ex => `
+        <div class="ref-card-example"><strong>${esc(ex.viet || ex.v || '')}</strong>${ex.eng || ex.e ? ` — ${esc(ex.eng || ex.e)}` : ''}</div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderGlossary() {
+  const el = document.getElementById('ref-glossary');
+  const searchId = 'refGlossarySearch';
+
+  // Build search bar once
+  if (!el.querySelector('.ref-search')) {
+    el.innerHTML = `<input type="text" class="ref-search" id="${searchId}" placeholder="Search Vietnamese or English…" oninput="renderGlossary()">
+      <div id="refGlossaryList"></div>`;
+  }
+
+  const rawSearch = (document.getElementById(searchId) || {}).value || '';
+  const q = rawSearch.toLowerCase();
+  const list = document.getElementById('refGlossaryList');
+
+  // Build from VOCAB — sort alphabetically by Vietnamese word
+  let words = [...VOCAB].sort((a, b) => a.word.localeCompare(b.word, 'vi'));
+
+  if (q) {
+    words = words.filter(v =>
+      v.word.toLowerCase().includes(q) ||
+      v.eng.toLowerCase().includes(q)
+    );
+  }
+
+  if (!words.length) {
+    list.innerHTML = `<div class="gloss-empty">No words match "<em>${esc(rawSearch)}</em>".</div>`;
+    return;
+  }
+
+  // Group by first letter
+  const groups = {};
+  words.forEach(v => {
+    const letter = v.word[0].toUpperCase();
+    if (!groups[letter]) groups[letter] = [];
+    groups[letter].push(v);
+  });
+
+  const letters = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'vi'));
+
+  list.innerHTML = letters.map(letter => `
+    <div class="gloss-az-header">${esc(letter)}</div>
+    ${groups[letter].map(v => `
+      <div class="gloss-row">
+        <div class="gloss-viet">${esc(v.word)}</div>
+        <div class="gloss-eng">${esc(v.eng)}</div>
+        <div class="gloss-lesson">L${v.lesson}</div>
+      </div>
+    `).join('')}
+  `).join('');
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+loadState();
+updateStreak();
+updateHeader();
+renderLessonGrid();
+</script>
+</body>
+</html>
