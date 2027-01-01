@@ -503,7 +503,7 @@ L1_DRILLS.C = l1C.map(([prompt, translation, subject, predicate], i) => {
  const isEquative = i >= 12;
  return l1Item(prompt, translation, '', { part: isEquative ? 'B' : 'A', number: isEquative ? i - 11 : i + 1,
  answers: [ [`Vâng, ${subject} ${isEquative ? 'là ' : ''}${predicate}.`],
- [isEquative ? `Không, ${subject} không phải là ${predicate}.` : `Không, ${subject} không ${predicate}.`, ...(isEquative ? [`Không phải, ${subject} không phải là ${predicate}.`] : [])] ] });
+ [isEquative ? `Không, ${subject} không phải là ${predicate}.` : `Không, ${subject} không ${predicate}.`, ...(isEquative ? [`Không phải, ${subject} không phải là ${predicate}.`] : [])] ].map(group => subject === 'tôi' ? [...group, ...group.map(answer => answer.replace('tôi', prompt.match(/^(Anh|Bà|Chị)/)[1].toLowerCase()))] : group) });
 });
 const l1D = [["Chị Nga","kỹ sư"],["Cô Hà","cô giáo"],["Mai","thư ký"],["Hải","thày giáo"],["Chị Phương","cô giáo"],["Cô Thu","thư ký"],["Hà","kỹ sư"],["Chị Mai","cô giáo"],["Cô Thư","y tá"],["Hải","lái xe"]];
 const engPeople = {"Chị Nga":"Nga", "Cô Hà":"Miss Hà", "Mai":"Mai", "Hải":"Hải", "Chị Phương":"Phương", "Cô Thu":"Miss Thu", "Hà":"Hà", "Chị Mai":"Mai", "Cô Thư":"Miss Thư"};
@@ -520,11 +520,11 @@ L1_DRILLS.H = l1H.map(([subject,verb,person,en,who]) => l1Item(`${subject} ${ver
 const l1I = [["Ông tên là gì?","Dũng","your"],["Chị tên là gì?","Thuý","your"],["Tên anh là gì?","Hùng","your"],["Bà tên là gì?","Phương","your"],["Cô tên là gì?","Lan","your"],["Tên ông là gì?","Tân","your"],["Anh tên là gì?","Tuấn","your"],["Tên chị là gì?","Phượng","your"],["Tên bà là gì?","Thuỷ","your"],["Ông ấy tên là gì?","Hiển","his"],["Chị ấy tên là gì?","Hiền","her"],["Tên anh ấy là gì?","Hiến","his"],["Bà ấy tên là gì?","Hiên","her"],["Ông kỹ sư ấy tên là gì?","Hải","the engineer's"],["Cô bác sĩ ấy tên là gì?","Mai","the doctor's"],["Tên cô thư ký đó là gì?","Nga","the secretary's"],["Cô giáo ấy tên là gì?","Ngà","the teacher's"],["Cô ấy tên là gì?","Liên","her"]];
 L1_DRILLS.I = l1I.map(([prompt,name,whose],i) => {
  const subject = i < 9 ? 'tôi' : ['ông ấy','chị ấy','anh ấy','bà ấy','ông kỹ sư ấy','cô bác sĩ ấy','cô thư ký đó','cô giáo ấy','cô ấy'][i-9];
- return l1Item(`${prompt} (${name})`, `What is ${whose} name? (${name})`, `${subject} tên là ${name}.`, { alternatives: [`Tên ${subject} là ${name}.`] });
+ return l1Item(`${prompt} (${name})`, `What is ${whose} name? (${name})`, `${subject} tên là ${name}.`, { alternatives: [`Tên ${subject} là ${name}.`, ...(i < 9 ? (() => { const person = prompt.match(/^(?:Tên )?(Ông|Chị|anh|Bà|Cô|ông|Anh|chị|bà)/)[1].toLowerCase(); return [`${person} tên là ${name}.`, `Tên ${person} là ${name}.`]; })() : [])] });
 });
 const l1J = [["Tôi tên là Hiển.","chị"],["Tôi tên là Trung.","ông"],["Tên tôi là Mai.","cô"],["Tôi tên là Dũng.","bà"],["Tôi tên là Vân.","anh"],["Tên tôi là Nga.","ông"],["Tôi tên là Nhung.","anh"],["Tên tôi là Ngọc.","chị"],["Tên tôi là Liên.","anh"],["Tôi tên là Hiền.","cô"]];
 const l1Address = {chị:'you (woman)', ông:'you (sir)', cô:'you (Miss)', bà:'you (ma’am)', anh:'you (man)'};
 L1_DRILLS.J = l1J.map(([sentence,person]) => l1Item(`${sentence} (${person})`, `My name is ${sentence.match(/là (.+)\./)[1]}. (${l1Address[person]})`, `${sentence} Còn ${person} tên là gì?`, { alternatives: [`Còn ${person} tên là gì?`] }));
 const l1K = [["Ông","bà"],["Anh","cô"],["Bà","ông"],["Cô","ông"],["Chị","anh"],["Cô","bà"],["Ông","anh"],["Chị","bà"],["Anh","cô"],["Bà","chị"]];
-L1_DRILLS.K = l1K.map(([person,reply]) => l1Item(`${person} có khoẻ không? (${reply})`, `Are you well? (${l1Address[reply]})`, `Cám ơn ${reply}, tôi khoẻ. Còn ${reply} thế nào?`, { alternatives: [`Cảm ơn ${reply}, tôi khỏe. Còn ${reply} thế nào?`] }));
+L1_DRILLS.K = l1K.map(([person,reply]) => l1Item(`${person} có khoẻ không? (${reply})`, `Are you well? (${l1Address[reply]})`, `Cám ơn ${reply}, tôi khoẻ. Còn ${reply} thế nào?`, { alternatives: [`Cảm ơn ${reply}, tôi khỏe. Còn ${reply} thế nào?`, `Cám ơn ${reply}, ${person.toLowerCase()} khoẻ. Còn ${reply} thế nào?`, `Cảm ơn ${reply}, ${person.toLowerCase()} khỏe. Còn ${reply} thế nào?`] }));
 Object.entries(L1_DRILLS).forEach(([key, items]) => items.forEach((item, index) => { item.drill = key; item.number ??= index + 1; }));
