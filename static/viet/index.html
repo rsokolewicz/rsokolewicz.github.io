@@ -989,6 +989,24 @@
   .ex-feedback.accent { background: #fff6db; border-color: #f1d78d; color: #785200; }
   .ex-feedback.sample { background: #eff8fc; border-color: #c8e3ee; color: #285d72; }
   button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #65bde1; outline-offset: 3px; }
+  .field-feedback { margin: -4px 0 16px; padding: 10px 12px; border-radius: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+  .field-feedback.correct { background: #eaf8e3; color: #24763c; }
+  .field-feedback.wrong { background: #fff0ef; color: #982d2d; }
+  .field-feedback.accent { background: #fff6db; color: #785200; }
+  .word-correct { color: #24763c; }
+  .word-accent { color: #785200; text-decoration: underline wavy; }
+  .word-wrong { color: #a83030; text-decoration: underline; }
+  @media (max-width: 600px) {
+    header { padding: 10px 12px; }
+    .header-stats { gap: 6px; }
+    .stat-pill { padding: 5px 8px; }
+    .screen-inner { padding: 18px 12px; }
+    .ex-question { font-size: 1.2rem; overflow-wrap: anywhere; }
+    .transform-input { font-size: 16px; }
+    .ex-progress-wrap { gap: 8px; margin-bottom: 16px; }
+    nav { padding-bottom: env(safe-area-inset-bottom); }
+    main { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  }
   @media (max-width: 420px) {
     .nav-btn { font-size: .55rem; }
     .nav-btn .nav-icon { font-size: 1.15rem; }
@@ -2103,13 +2121,37 @@ function evaluateTypedAnswers(values, accepted) {
   return { correct: matches.every(Boolean), matches };
 }
 
+// Compare words against the closest accepted answer, preserving insertions and omissions.
+function wordComparison(value, candidates) {
+  const words = text => text.trim().split(/\s+/u).filter(Boolean);
+  const actual = words(value);
+  const comparisons = candidates.map(answer => {
+    const expected = words(answer), rows = actual.length + 1, cols = expected.length + 1;
+    const dp = Array.from({length: rows}, () => Array(cols).fill(0));
+    for (let i = 0; i < rows; i++) dp[i][0] = i;
+    for (let j = 0; j < cols; j++) dp[0][j] = j;
+    const kind = (a, b) => normalizeTypedAnswer(a) === normalizeTypedAnswer(b) ? 'correct' : matchesWithMissingAccents(a, b) ? 'accent' : 'wrong';
+    for (let i = 1; i < rows; i++) for (let j = 1; j < cols; j++)
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (kind(actual[i-1], expected[j-1]) === 'correct' ? 0 : 1));
+    const tokens = []; let i = actual.length, j = expected.length;
+    while (i || j) {
+      if (i && j && dp[i][j] === dp[i-1][j-1] + (kind(actual[i-1], expected[j-1]) === 'correct' ? 0 : 1)) {
+        tokens.unshift({text: actual[--i], kind: kind(actual[i], expected[--j])});
+      } else if (i && dp[i][j] === dp[i-1][j] + 1) tokens.unshift({text: actual[--i], kind: 'wrong'});
+      else { tokens.unshift({text: '[' + expected[--j] + ']', kind: 'wrong'}); }
+    }
+    return {answer, tokens, distance: dp[actual.length][expected.length]};
+  });
+  return comparisons.reduce((best, item) => item.distance < best.distance ? item : best);
+}
+
 function renderTransform(ex, card) {
   const instruction = ex.instruction || sourceLessonData(ex.lessonId).instructions[ex.drill][1];
   const fields = ex.fieldLabels || (ex.answers ? ['Affirmative answer', 'Negative answer'] : [ex.selfCheck ? 'Your response (optional)' : 'Your answer']);
   card.innerHTML = `<div class="ex-type-label">Book drill ${ex.drill}${ex.part ? ' · Part ' + ex.part : ''} · ${ex.number}</div>
     <div class="ex-question-sub"></div><div class="ex-question"></div>
     <details class="translation-hint"><summary>Show translation</summary><p></p></details>
-    <form id="transformForm">${fields.map((label, i) => `<label class="transform-label" for="transformAnswer${i}">${label}</label><input id="transformAnswer${i}" class="transform-input" type="text" autocomplete="off" lang="vi" placeholder="Write in Vietnamese" ${ex.selfCheck ? '' : 'required'}>`).join('')}
+    <form id="transformForm">${fields.map((label, i) => `<label class="transform-label" for="transformAnswer${i}">${label}</label><input id="transformAnswer${i}" class="transform-input" type="text" autocomplete="off" lang="vi" placeholder="Write in Vietnamese" ${ex.selfCheck ? '' : 'required'}><div class="field-feedback" id="fieldFeedback${i}" hidden aria-live="polite"></div>`).join('')}
     <button class="drill-start-btn" type="submit">${ex.selfCheck ? 'Show sample answer' : 'Check answer'}</button></form>`;
   card.querySelector('.ex-question-sub').textContent = instruction;
   card.querySelector('.ex-question').textContent = ex.prompt;
@@ -2133,20 +2175,33 @@ function renderTransform(ex, card) {
     if (result.correct) gainXP(); else loseHeart();
     inputs.forEach(input => input.disabled = true);
     form.querySelector('button').disabled = true;
-    if (result.correct) {
-      const answer = result.matches.map(match => match.answer).join(' / ');
-      if (result.matches.some(match => match.accentMissing)) {
-        showFeedback(true, '✓ Correct! Remember the accents: ' + answer);
-        document.getElementById('exFeedback').classList.add('accent');
-      } else {
-        showFeedback(true, '✓ Correct! ' + answer);
+    inputs.forEach((input, i) => {
+      const match = result.matches[i];
+      const comparison = wordComparison(input.value, match ? [match.answer] : accepted[i]);
+      const feedback = card.querySelector('#fieldFeedback' + i);
+      feedback.hidden = false;
+      feedback.className = 'field-feedback ' + (match ? (match.accentMissing ? 'accent' : 'correct') : 'wrong');
+      const title = document.createElement('div');
+      title.textContent = match ? (match.accentMissing ? 'Almost: check the accents' : '✓ Correct') : 'Check your answer';
+      feedback.appendChild(title);
+      if (!match || match.accentMissing) {
+        const line = document.createElement('div');
+        comparison.tokens.forEach((token, index) => {
+          if (index) line.append(' ');
+          const span = document.createElement('span');
+          span.className = 'word-' + token.kind;
+          span.textContent = token.text;
+          line.appendChild(span);
+        });
+        feedback.appendChild(line);
+        const suggestion = document.createElement('div');
+        suggestion.textContent = 'Suggested: ' + comparison.answer;
+        feedback.appendChild(suggestion);
       }
-    } else {
-      showFeedback(false, 'Suggested answer: ' + accepted.map(group => group[0]).join(' / '));
-    }
+    });
     showNext();
   });
-  inputs[0].focus();
+  if (window.matchMedia('(min-width: 601px)').matches) inputs[0].focus();
 }
 
 function renderMC(ex, card) {
